@@ -1,29 +1,33 @@
 # 🎤 Karaoke Practice Visualizer
 
-> 노래방에서 노래를 **더 잘 연습할 수 있도록**, 가사와 함께 음정·리듬·악센트·꺾기·다이나믹스·비음 같은 가창 요소를 시각화하는 프로젝트입니다.
-> KAIST 고급 데이터 시각화 (2026 가을) Team J
+> 🇺🇸 English · [한국어](README.ko.md)
 
-지금 저장소에 들어 있는 것은 **베이스라인**입니다. 노래방 기기(TJ·KY)의 "퍼펙트 스코어" 모드처럼 음표 막대를 보여 주고, **마이크로 내 노래를 실시간 인식해서 지금 음이 높은지 낮은지** 알려 줍니다. 앞으로 만들 확장 시각화는 이 베이스라인과 비교합니다.
+> A project that helps people **practice singing better at karaoke** by visualizing singing elements (pitch, rhythm, accents, *kkeokki* pitch ornaments, dynamics, nasality, …) together with the lyrics.
+> KAIST Advanced Data Visualization (Fall 2026), Team J
 
-![노래하는 화면: 음표 막대, 내 음정 궤적, "낮아요 · 올리세요" 안내, 오른쪽 음정 게이지](docs/images/play.jpg)
+What this repository contains right now is the **baseline**. Like the "perfect score" mode of Korean karaoke machines (TJ, KY), it shows the melody as note bars, **listens to your singing through the microphone in real time, and tells you whether you are currently too high or too low**. The richer visualizations we build next will be compared against this baseline.
 
----
+![Singing screen: note bars, your pitch trace, the "too low · go up" hint, and the pitch gauge on the right](docs/images/play.jpg)
 
-## 목차
-1. [빠른 시작](#1-빠른-시작)
-2. [화면 읽는 법](#2-화면-읽는-법)
-3. [조작 패널](#3-조작-패널)
-4. [내 노래 넣기 (UltraStar 형식)](#4-내-노래-넣기-ultrastar-형식)
-5. [동작 원리](#5-동작-원리)
-6. [코드 구조](#6-코드-구조)
-7. [리서치 자료](#7-리서치-자료)
-8. [한계와 다음 단계](#8-한계와-다음-단계)
+> **Note on the UI language:** the app's on-screen labels are in Korean. This README gives each label in Korean followed by its English meaning, e.g. `▶ 시작` (Start).
 
 ---
 
-## 1. 빠른 시작
+## Contents
+1. [Quick start](#1-quick-start)
+2. [Reading the screen](#2-reading-the-screen)
+3. [Control panel](#3-control-panel)
+4. [Adding your own songs (UltraStar format)](#4-adding-your-own-songs-ultrastar-format)
+5. [How it works](#5-how-it-works)
+6. [Code structure](#6-code-structure)
+7. [Research notes](#7-research-notes)
+8. [Limitations and next steps](#8-limitations-and-next-steps)
 
-설치할 것이 없습니다. 빌드 과정도, npm 패키지도 없는 순수 HTML/JavaScript입니다. 다만 브라우저 보안 정책 때문에 `index.html`을 더블클릭해서 열면 동작하지 않고, **로컬 웹 서버**로 띄워야 합니다.
+---
+
+## 1. Quick start
+
+There is nothing to install: no build step and no npm packages, just plain HTML/JavaScript. Because of browser security rules, however, double-clicking `index.html` will **not** work. You need to serve the folder from a **local web server**:
 
 ```bash
 git clone https://github.com/seank021/karaoke.git
@@ -31,183 +35,185 @@ cd karaoke
 python3 -m http.server 5180
 ```
 
-브라우저(Chrome 권장)에서 **http://localhost:5180** 을 엽니다.
+Then open **http://localhost:5180** in a browser (Chrome recommended).
 
-- **마이크로 부르기**: `▶ 시작`(또는 스페이스바)을 누르고 마이크 권한을 허용합니다. 반주와 가이드 음이 스피커로 나오면 마이크가 그 소리까지 주워서 오인식이 생기므로 **헤드폰을 권장**합니다.
-- **마이크 없이 구경하기**: 상단 `입력`을 **데모 가수 (자동)** 로 바꾸고 `▶ 시작`을 누릅니다. 합성 가수가 대신 부릅니다. 일부러 한 옥타브 낮게 부르고, 음을 아래에서 끌어올리거나 떨기도 하며, 몇몇 음은 틀립니다. 화면이 어떻게 반응하는지 보기 좋습니다.
+- **Sing with a microphone**: press `▶ 시작` (Start) or the space bar, and allow microphone access. If the backing track and guide tone come out of your speakers, the mic picks them up too and detection gets confused, so **headphones are strongly recommended**.
+- **Try it without a microphone**: set `입력` (Input) at the top to **데모 가수 (자동)** (Demo singer, automatic) and press `▶ 시작`. A synthetic singer sings for you. On purpose, it sings one octave low, scoops up into notes, adds vibrato, and gets some notes wrong, so it is a good way to see how the display reacts.
 
-> 마이크는 `localhost`나 `https` 주소에서만 켜집니다. 다른 기기에서 접속하려면 https가 필요합니다.
+> Browsers only allow microphone access on `localhost` or `https` pages. To open the app from another device you need https.
 
 ---
 
-## 2. 화면 읽는 법
+## 2. Reading the screen
 
-| 요소 | 의미 |
+| Element | Meaning |
 |---|---|
-| **회색 막대** | 불러야 할 음입니다. 세로 위치는 음 높이, 가로 길이는 음의 길이입니다. 오른쪽에서 왼쪽으로 흘러옵니다. **금색 테두리** 막대는 점수가 2배인 "골든 노트"입니다. |
-| **보라색 세로선** | 지금 시점(재생 위치)입니다. 막대가 이 선에 닿을 때 그 음을 부르면 됩니다. |
-| **색깔 선** | 마이크로 인식한 **내 목소리의 음 높이**입니다. 🟢 초록은 맞음, 🔴 빨강은 너무 높음, 🔵 파랑은 너무 낮음입니다. |
-| **막대 안의 초록 채움** | 그 음에서 정확하게 부른 구간입니다. 막대가 많이 채워질수록 점수가 높습니다. |
-| **동그라미와 화살표** | 지금 내 음 높이를 보여 줍니다. 음이 벗어나면 목표 음 쪽으로 화살표가 생기고 **"▲ 낮아요 · 올리세요"** 또는 **"▼ 높아요 · 내리세요"** 가 뜹니다. |
-| **오른쪽 게이지** | 목표 음에서 얼마나 벗어났는지 **cents(¢)** 단위로 보여 주는 튜너입니다. 100¢가 반음입니다. 초록 띠 안이면 정답입니다. |
-| **가사** | 지금 부를 줄과 다음 줄입니다. 부르는 음절은 왼쪽부터 하늘색으로 채워지고, 골든 노트 음절은 금색으로 채워집니다. 쉬는 구간이 길면 가사 왼쪽에 카운트다운 점이 뜹니다. |
-| **PERFECT / GREAT / GOOD / TRY AGAIN** | 한 줄이 끝날 때마다 그 줄의 정확도 등급이 뜹니다. |
-| **SCORE (오른쪽 위)** | 지금까지의 누적 점수(100점 만점)입니다. |
+| **Grey bars** | The notes you should sing. Vertical position = pitch, horizontal length = duration. They scroll from right to left. Bars with a **gold outline** are "golden notes" worth double points. |
+| **Purple vertical line** | "Now" (the playhead). Sing a note when its bar reaches this line. |
+| **Coloured line** | **The pitch of your voice**, as detected from the mic. 🟢 green = on pitch, 🔴 red = too high, 🔵 blue = too low. |
+| **Green fill inside a bar** | The parts of that note you sang correctly. The more a bar is filled, the higher your score. |
+| **Circle and arrow** | Your current pitch. When you are off, an arrow points toward the target note and a hint appears: **"▲ 낮아요 · 올리세요"** (too low, go up) or **"▼ 높아요 · 내리세요"** (too high, go down). |
+| **Gauge on the right** | A tuner showing how far you are from the target in **cents (¢)**. 100¢ = one semitone. Inside the green band means correct. |
+| **Lyrics** | The current line and the next line. The syllable being sung fills from left to right in light blue (gold for golden notes). Before a long rest ends, countdown dots appear to the left of the lyrics. |
+| **PERFECT / GREAT / GOOD / TRY AGAIN** | A rating for each lyric line, shown when the line ends. |
+| **SCORE (top right)** | Your running score, out of 100. |
 
-곡이 끝나면 **결과 화면**이 나옵니다.
+When the song ends, a **results screen** appears:
 
-![결과 화면: 점수, 요약 문장, 전곡 음정 그래프](docs/images/result.jpg)
+![Results screen: score, summary sentence, and whole-song pitch graph](docs/images/result.jpg)
 
-- 최종 점수
-- 한 줄 요약. 예: "전반적으로 30¢ 낮게 부름 · 높았던 음 1개 · 낮았던 음 2개 · 소리 낸 비율 98%"
-- **전곡 음정 그래프**: 곡 전체의 음표와 내 음정 궤적을 한 화면에 겹쳐 보여 줍니다. 어느 부분에서 음이 떨어졌는지 한눈에 볼 수 있습니다.
+- The final score.
+- A one-line summary (in Korean). For example, "전반적으로 30¢ 낮게 부름 · 높았던 음 1개 · 낮았던 음 2개 · 소리 낸 비율 98%" means "overall 30¢ flat · 1 note too high · 2 notes too low · voiced 98% of the time".
+- **Whole-song pitch graph**: every note of the song with your pitch trace drawn on top, so you can see at a glance where you went flat or sharp.
 
 ---
 
-## 3. 조작 패널
+## 3. Control panel
 
-| 컨트롤 | 설명 |
+| Control | Description |
 |---|---|
-| **곡 선택 / 곡 파일 불러오기…** | 곡을 고르거나 내 곡 파일을 불러옵니다(아래 4장). 파일을 화면에 끌어다 놓아도 됩니다. |
-| **입력** | `마이크` 또는 `데모 가수 (자동)` |
-| **난이도** | 몇 cents까지 맞은 것으로 쳐 줄지 정합니다. 쉬움 ±150¢, **보통 ±75¢**, 어려움 ±35¢ |
-| **옥타브 무시** | 켜 두면 한 옥타브 위나 아래로 불러도 맞은 것으로 칩니다. 남자가 여자 노래를 부르는 경우처럼 키가 다를 때 필요합니다. 노래방 기기와 같은 방식입니다. |
-| **가이드** | 정답 멜로디를 삐- 소리(합성음)로 들려주는 볼륨입니다. |
-| **반주** | 불러온 mp3 반주의 볼륨입니다. |
-| **지연** | 마이크 입력 지연을 보정합니다(기본 120ms). **내 음정 선이 막대보다 늘 오른쪽(늦게)에 그려지면 값을 올리세요.** 블루투스 이어폰은 지연이 커서 200ms 이상이 필요할 수 있습니다. |
-| **기록 저장** | 방금 부른 기록을 JSON 파일로 저장합니다. 시간별 음 높이, 음량, 음표별 적중 횟수가 들어 있어 사용자 실험 분석에 쓸 수 있습니다. |
+| **Song dropdown / `곡 파일 불러오기…`** (Load song files…) | Pick a song, or load your own song files (see section 4). You can also drag and drop files onto the window. |
+| **`입력`** (Input) | `마이크` (Microphone) or `데모 가수 (자동)` (Demo singer, automatic). |
+| **`난이도`** (Difficulty) | How many cents off still counts as correct: `쉬움` easy ±150¢, **`보통` normal ±75¢**, `어려움` hard ±35¢. |
+| **`옥타브 무시`** (Ignore octave) | When on, singing one octave above or below still counts as correct. Needed when your range differs from the original singer, for example a man singing a woman's song. Karaoke machines do the same. |
+| **`가이드`** (Guide) | Volume of the guide melody, played as a synthetic beep. |
+| **`반주`** (Backing track) | Volume of the loaded mp3 backing track. |
+| **`지연`** (Latency) | Compensates for microphone input delay (default 120 ms). **If your pitch line is always drawn to the right of (later than) the bars, increase this value.** Bluetooth earphones add a lot of delay and may need 200 ms or more. |
+| **`기록 저장`** (Save recording) | Saves the take you just sang as a JSON file: pitch and loudness over time plus per-note hit counts. Useful for analysing user studies. |
 
 ---
 
-## 4. 내 노래 넣기 (UltraStar 형식)
+## 4. Adding your own songs (UltraStar format)
 
-mp3 파일만으로는 "언제 어떤 음을 불러야 하는지"를 알 수 없습니다. 그래서 노래방 게임에서 널리 쓰는 **UltraStar `.txt` 악보 형식**을 읽습니다. UltraStar Deluxe, Vocaluxe, Performous, AllKaraoke가 모두 이 형식을 씁니다.
+An mp3 alone does not tell the app *which note to sing when*. So the app reads the **UltraStar `.txt` chart format**, the standard in karaoke games such as UltraStar Deluxe, Vocaluxe, Performous, and AllKaraoke.
 
-**불러오는 방법**: `곡 파일 불러오기…`에서 `.txt` 파일과 오디오 파일(mp3/ogg/m4a/wav)을 **함께** 선택합니다. 오디오가 없으면 가이드 합성음만으로 재생합니다.
+**How to load**: click `곡 파일 불러오기…` (Load song files…) and select the `.txt` file **together with** its audio file (mp3/ogg/m4a/wav). Without audio, the song plays with the guide tone only.
 
-**형식 예시** (`songs/demo-twinkle/twinkle.txt`의 앞부분):
+**Format example** (start of `songs/demo-twinkle/twinkle.txt`):
 
 ```
 #TITLE:Twinkle Twinkle Little Star (demo)
 #ARTIST:Traditional (public domain)
-#MP3:song.mp3        ← 함께 불러올 오디오 파일 이름 (선택)
-#BPM:90              ← 템포. 1비트 = 60 / (BPM × 4) 초
-#GAP:2500            ← 첫 비트가 시작되는 시각(ms)
-: 0 3 0 Twin         ← 노트: 시작비트 길이 음높이 가사
+#MP3:song.mp3        ← name of the audio file to load with it (optional)
+#BPM:90              ← tempo. One beat = 60 / (BPM × 4) seconds
+#GAP:2500            ← time (ms) at which beat 0 starts
+: 0 3 0 Twin         ← note: start-beat  length  pitch  lyric
 : 4 3 0 kle 
-: 8 3 7 twin         ← 음높이 0 = C4(가운데 도), 7 = G4
+: 8 3 7 twin         ← pitch 0 = C4 (middle C), 7 = G4
 ...
-* 24 7 7 star        ← '*' 는 골든 노트(점수 2배)
-- 34                 ← 줄바꿈(다음 가사 줄)
-E                    ← 끝
+* 24 7 7 star        ← '*' marks a golden note (double points)
+- 34                 ← line break (next lyric line)
+E                    ← end
 ```
 
-| 줄 시작 | 의미 |
+| Line starts with | Meaning |
 |---|---|
-| `:` | 일반 노트 |
-| `*` | 골든 노트 (점수 2배) |
-| `F` | 프리스타일 (채점 안 함) |
-| `R` / `G` | 랩 / 골든 랩 (음 높이는 보지 않고 소리만 내면 인정) |
-| `-` | 가사 줄바꿈 |
+| `:` | Normal note |
+| `*` | Golden note (double points) |
+| `F` | Freestyle (not scored) |
+| `R` / `G` | Rap / golden rap (pitch is ignored; any voiced sound counts) |
+| `-` | Lyric line break |
 
-전체 스펙은 https://usdx.eu/format/ 에 있습니다. 한국어 가사가 든 파일은 UTF-8이나 EUC-KR 인코딩을 자동으로 인식합니다.
+The full spec is at https://usdx.eu/format/. Files with Korean lyrics are decoded automatically, whether UTF-8 or EUC-KR.
 
-> 악보 파일을 구하는 방법(공개 데이터셋, mp3에서 자동 생성 등)은 [docs/datasets.md](docs/datasets.md)에 정리했습니다.
-
----
-
-## 5. 동작 원리
-
-```
-마이크 ──► Web Audio AnalyserNode ──► 피치 검출(MPM) ──► 옥타브 보정 ──► 목표 음과 비교 ──► 화면/점수
-              (2048 샘플 창)            (매 프레임 약 60Hz)       (±6반음 안으로)     (허용 오차 이내?)
-```
-
-1. **피치 검출**: 마이크 소리를 약 43ms 길이의 창으로 잘라 **McLeod Pitch Method(MPM)** 로 기본 주파수(Hz)를 구합니다. 사람 목소리처럼 배음이 많은 소리에 강한 알고리즘입니다. 소리가 너무 작거나 주기성이 약하면(숨소리, 잡음) "소리 없음"으로 처리합니다. 잡음 때문에 값이 튀지 않도록 최근 3개 값의 중앙값을 씁니다.
-2. **음 높이 변환**: Hz를 MIDI 음 번호로 바꿉니다. 예를 들어 440Hz는 69(A4)입니다. 소수점까지 유지하므로 "반음의 몇 %만큼 벗어났는지"까지 알 수 있습니다.
-3. **옥타브 보정**: 내 음이 목표 음과 6반음 넘게 떨어져 있으면 12반음(1옥타브)씩 옮겨 가장 가까운 옥타브로 맞춥니다.
-4. **지연 보정**: 분석 창 길이의 절반과 마이크 지연만큼 시간을 거슬러 올라가, "그 소리를 실제로 낸 시각"의 음표와 비교합니다.
-5. **채점** (UltraStar Deluxe 방식을 단순화)
-   - 음표가 진행되는 동안 매 프레임 `|내 음 − 목표 음| ≤ 허용 오차`이면 적중입니다.
-   - **음표 점수** = 적중 프레임 비율. 90% 이상 맞으면 그 음표는 만점입니다.
-   - **가중치** = 음표 길이. 골든 노트는 2배입니다.
-   - **총점** = 가중 평균 × 100
-   - **줄 등급**: 90% 이상 PERFECT, 70% 이상 GREAT, 45% 이상 GOOD, 그 아래는 TRY AGAIN
+> Where to get chart files (public datasets, automatic generation from mp3, etc.) is covered in [docs/datasets.md](docs/datasets.md).
 
 ---
 
-## 6. 코드 구조
+## 5. How it works
+
+```
+mic ──► Web Audio AnalyserNode ──► pitch detection (MPM) ──► octave folding ──► compare with target ──► display / score
+          (2048-sample window)        (every frame, ~60 Hz)      (into ±6 semitones)   (within tolerance?)
+```
+
+1. **Pitch detection**: the mic signal is cut into windows of about 43 ms, and the **McLeod Pitch Method (MPM)** estimates the fundamental frequency (Hz). MPM works well on harmonic-rich sounds like the human voice. Frames that are too quiet or not periodic enough (breath, noise) count as "no voice". A median of the last 3 values keeps noise from making the line jump.
+2. **Hz → note number**: the frequency is converted to a MIDI note number, e.g. 440 Hz = 69 (A4). Decimals are kept, so we know *what fraction* of a semitone you are off.
+3. **Octave folding**: if your pitch is more than 6 semitones from the target, it is shifted by 12 semitones (one octave) at a time to the nearest octave.
+4. **Latency compensation**: the app looks back in time by half the analysis window plus the mic latency, so it compares against the note that was due *when you actually made that sound*.
+5. **Scoring** (a simplified version of UltraStar Deluxe's method):
+   - On every frame during a note, it is a hit if `|your pitch − target pitch| ≤ tolerance`.
+   - **Note score** = fraction of frames that hit. Hitting 90% or more gives that note full marks.
+   - **Weight** = note length. Golden notes count double.
+   - **Total score** = weighted average × 100.
+   - **Line rating**: ≥ 90% PERFECT, ≥ 70% GREAT, ≥ 45% GOOD, below that TRY AGAIN.
+
+---
+
+## 6. Code structure
 
 ```
 .
-├── index.html            # 화면 뼈대 (상단 조작 패널, 캔버스, 결과 창)
-├── style.css             # 다크 테마 스타일
+├── index.html            # page skeleton (control panel, canvas, results overlay)
+├── style.css             # dark theme
 ├── js/
-│   ├── app.js            # 오디오 재생, 실시간 채점, 캔버스 렌더링 전부
-│   ├── pitch.js          # 피치 검출(MPM), Hz↔MIDI 변환, 옥타브 보정
-│   └── ultrastar.js      # UltraStar .txt 파서 (+ 인코딩 자동 감지)
-├── songs/demo-twinkle/   # 저작권이 만료된 데모 곡 악보
+│   ├── app.js            # audio playback, real-time scoring, all canvas rendering
+│   ├── pitch.js          # pitch detection (MPM), Hz↔MIDI, octave folding
+│   └── ultrastar.js      # UltraStar .txt parser (+ automatic encoding detection)
+├── songs/demo-twinkle/   # chart for a public-domain demo song
 └── docs/
-    ├── datasets.md           # 쓸 수 있는 데이터셋·오픈소스 조사
-    ├── literature-survey.md  # 가창 요소·연습법·유사 시스템 문헌 조사
-    └── images/               # README 스크린샷
+    ├── datasets.md           # survey of usable datasets and open-source tools
+    ├── literature-survey.md  # literature survey: singing elements, practice, similar systems
+    └── images/               # README screenshots
 ```
 
-**`js/app.js`의 큰 흐름**
+**Main flow of `js/app.js`**
 
-| 함수 | 하는 일 |
+| Function | What it does |
 |---|---|
-| `start()` / `stop()` | 재생을 시작하고 멈춥니다. 반주(mp3)와 가이드 합성음을 오디오 시계에 맞춰 예약합니다. |
-| `scheduleAutoSinger()` | 데모 가수(일부러 틀리는 합성 가수)를 만듭니다. |
-| `sense(t)` | 매 프레임 마이크 피치를 검출하고, 지금 음표와 비교해 적중을 기록하고, 줄 등급을 매깁니다. |
-| `draw()` | 레인(음표 막대·궤적·화살표), 게이지, 점수, 가사를 그립니다. |
-| `showResults()` / `drawOverview()` | 결과 화면과 전곡 음정 그래프를 그립니다. |
-| `exportRecording()` | 부른 기록을 JSON으로 저장합니다. |
+| `start()` / `stop()` | Starts and stops playback. Schedules the backing track (mp3) and the guide tone on the audio clock. |
+| `scheduleAutoSinger()` | Builds the demo singer (a synthetic singer that makes mistakes on purpose). |
+| `sense(t)` | Every frame: detects the mic pitch, compares it with the current note, records hits, and rates finished lines. |
+| `draw()` | Draws the lane (note bars, trace, arrow), the gauge, the score, and the lyrics. |
+| `showResults()` / `drawOverview()` | Draws the results screen and the whole-song pitch graph. |
+| `exportRecording()` | Saves the take as JSON. |
 
-새 시각화를 추가하려면 `sense()`에서 필요한 특징을 계산해 기록하고(`S.trail`에 저장), `draw()`에서 그리면 됩니다. 예를 들어 음량(`rms`)은 이미 매 프레임 기록하고 있습니다.
+To add a new visualization, compute the feature you need in `sense()` and store it (in `S.trail`), then draw it in `draw()`. For example, loudness (`rms`) is already recorded on every frame.
 
-**디버깅**: 브라우저 콘솔에서 `window.__karaoke.S`(전체 상태)와 `window.__karaoke.settings`(설정)를 볼 수 있습니다.
-
----
-
-## 7. 리서치 자료
-
-- **[docs/literature-survey.md](docs/literature-survey.md)**: 무엇을 시각화할지 정하기 위한 문헌 조사입니다.
-  - 가창을 이루는 요소(음정, 리듬, 비브라토, 꺾기, 다이나믹스, 성구, 공명 등)
-  - 아마추어가 주로 틀리는 지점
-  - 연습과 피드백 이론(실시간 피드백은 언제 도움이 되고 언제 방해가 되나)
-  - 유사 시스템(MiruSinger, TextAlive, 일본 DAM 정밀채점 등)
-  - **"가창 요소 → 측정할 특징 → 시각 인코딩" 후보표**와 연구 공백
-- **[docs/datasets.md](docs/datasets.md)**: 쓸 수 있는 데이터셋과 오픈소스 정리입니다.
-  - 요소별 라벨 커버리지 표
-  - 추천 조합: GTSinger + AIHub 다음색 가이드보컬
-  - 한국어 데이터(CSD, AIHub), 꺾기·장식음 라벨(Gugak-VocalSet, J-POP 기법)
-  - mp3에서 악보를 자동 생성하는 도구(UltraSinger, Demucs, WhisperX 등)
-
-> 문헌 조사의 인용에는 확인 여부를 [V](확인함) / [U](미확인)로 표시해 두었습니다. [U]는 원문을 직접 확인한 뒤 인용하세요. 조사 초안은 AI(Claude)의 도움을 받아 작성했습니다.
+**Debugging**: in the browser console, `window.__karaoke.S` is the full app state and `window.__karaoke.settings` holds the settings.
 
 ---
 
-## 8. 한계와 다음 단계
+## 7. Research notes
 
-**현재 한계**
-- 피치 검출기(MPM)는 깨끗한 목소리에는 정확하지만, 반주가 마이크로 섞여 들어오면 흔들립니다. 그래서 헤드폰을 권장합니다.
-- 가이드 멜로디가 사람 목소리가 아닌 합성음(삼각파)입니다.
-- 채점은 음정만 봅니다. 리듬(시작 타이밍), 음량, 장식음은 아직 반영하지 않습니다.
-- 듀엣 파일은 첫 번째 파트만 읽습니다.
+> The two documents below are currently written in Korean.
 
-**다음 단계 아이디어**
-- [ ] 노트 단위 확장 채널: 다이나믹스(음량), 비브라토(속도·폭), 시작 타이밍 오차, **꺾기·스쿱 윤곽** 시각화
-- [ ] 가사 글자 자체에 가창 정보 입히기(굵기 = 세기, 기호 = 꺾기/숨)
-- [ ] 피드백 단계 조절: 실시간 → 구간 끝난 뒤 요약 → 안 보기
-- [ ] 딥러닝 피치 검출기(CREPE/PESTO)로 교체
-- [ ] 데이터셋(CSD, GTSinger)을 UltraStar 형식으로 바꾸는 변환 스크립트
-- [ ] 일반 mp3에서 악보 자동 생성: 보컬 분리 → 피치 추출 → 가사 정렬
+- **[docs/literature-survey.md](docs/literature-survey.md)**: a literature survey for deciding what to visualize.
+  - The elements of singing (pitch, rhythm, vibrato, *kkeokki*, dynamics, registers, resonance, …)
+  - Where amateurs usually go wrong
+  - Practice and feedback theory (when real-time feedback helps and when it gets in the way)
+  - Similar systems (MiruSinger, TextAlive, Japan's DAM precision scoring, …)
+  - A **"singing element → measurable feature → visual encoding" candidate table**, plus research gaps
+- **[docs/datasets.md](docs/datasets.md)**: usable datasets and open-source tools.
+  - A table of which labels each dataset provides, per singing element
+  - Recommended combination: GTSinger + AIHub 다음색 가이드보컬 (multi-timbre guide vocal dataset)
+  - Korean data (CSD, AIHub) and ornament labels (Gugak-VocalSet, J-POP technique annotations)
+  - Tools that generate charts from an mp3 automatically (UltraSinger, Demucs, WhisperX, …)
+
+> Citations in the literature survey are marked [V] (verified) or [U] (unverified). Check the original source before citing anything marked [U]. The survey drafts were written with help from AI (Claude).
 
 ---
 
-### 참고한 오픈소스
-- [UltraStar Deluxe](https://github.com/UltraStar-Deluxe/USDX): 악보 형식과 채점 방식
-- [AllKaraoke](https://github.com/Asvarox/allkaraoke): 웹 기반 노래방
-- [pitchy](https://github.com/ianprime0509/pitchy): 같은 MPM 알고리즘의 JS 구현. 이 저장소는 의존성 없이 직접 구현했습니다.
+## 8. Limitations and next steps
+
+**Current limitations**
+- The pitch detector (MPM) is accurate on a clean voice but wobbles when the backing track leaks into the mic. That is why headphones are recommended.
+- The guide melody is a synthetic tone (triangle wave), not a human voice.
+- Scoring looks at pitch only. Rhythm (onset timing), loudness, and ornaments are not scored yet.
+- For duet files, only the first part is read.
+
+**Ideas for next steps**
+- [ ] Extra per-note channels: dynamics (loudness), vibrato (rate and depth), onset-timing error, and **kkeokki / scoop contour** visualization
+- [ ] Put singing information on the lyric glyphs themselves (weight = intensity, symbols = kkeokki / breath)
+- [ ] Adjustable feedback level: real-time → summary after each section → hidden
+- [ ] Swap in a deep-learning pitch detector (CREPE / PESTO)
+- [ ] Conversion scripts from datasets (CSD, GTSinger) to UltraStar format
+- [ ] Automatic chart generation from ordinary mp3s: vocal separation → pitch extraction → lyric alignment
+
+---
+
+### Open-source references
+- [UltraStar Deluxe](https://github.com/UltraStar-Deluxe/USDX): chart format and scoring method
+- [AllKaraoke](https://github.com/Asvarox/allkaraoke): web-based karaoke
+- [pitchy](https://github.com/ianprime0509/pitchy): a JS implementation of the same MPM algorithm. This repository implements MPM itself, with no dependencies.
 - P. McLeod & G. Wyvill, "A Smarter Way to Find Pitch", ICMC 2005
