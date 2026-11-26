@@ -130,7 +130,7 @@ async function start() {
   const { song, audioBuffer } = S.cur;
 
   if (settings.inputMode === 'mic') {
-    try { await useMic(); } catch (e) { alert('마이크를 사용할 수 없습니다: ' + e.message); return; }
+    try { await useMic(); } catch (e) { alert('Microphone unavailable: ' + e.message); return; }
   }
 
   S.trail = [];
@@ -152,7 +152,7 @@ async function start() {
   scheduleGuide(song, at);
   if (settings.inputMode === 'auto') scheduleAutoSinger(song, at);
   S.playing = true;
-  $('#startBtn').textContent = '■ 정지';
+  $('#startBtn').textContent = '■ Stop';
   $('#exportBtn').disabled = true;
 }
 
@@ -163,7 +163,7 @@ function stop(showResult = true) {
   if (S.autoNodes.length) { setInput(null); S.autoNodes = []; }
   const was = S.playing;
   S.playing = false;
-  $('#startBtn').textContent = '▶ 시작';
+  $('#startBtn').textContent = '▶ Start';
   if (was) {
     $('#exportBtn').disabled = false;
     if (showResult) showResults();
@@ -383,7 +383,7 @@ function draw() {
       g.moveTo(playX + 18, ty); g.lineTo(playX + 11, ty + (up ? 12 : -12)); g.lineTo(playX + 25, ty + (up ? 12 : -12));
       g.closePath(); g.fill();
       g.font = `600 15px ${FONT}`; g.textBaseline = 'middle';
-      g.fillText(up ? `▲ 낮아요 · 올리세요` : `▼ 높아요 · 내리세요`, playX + 32, (y + ty) / 2);
+      g.fillText(up ? `▲ Too low · go up` : `▼ Too high · go down`, playX + 32, (y + ty) / 2);
     }
   }
   g.restore();
@@ -413,7 +413,7 @@ function drawGauge(x, y, w, h) {
     g.beginPath(); g.moveTo(x + (c % 1 === 0 ? 8 : 18), yy); g.lineTo(x + w - (c % 1 === 0 ? 8 : 18), yy); g.stroke();
   }
   g.fillStyle = COLORS.dim; g.font = `10px ${FONT}`; g.textAlign = 'center';
-  g.fillText('높음', x + w / 2, y + 10); g.fillText('낮음', x + w / 2, y + h - 6);
+  g.fillText('HIGH', x + w / 2, y + 10); g.fillText('LOW', x + w / 2, y + h - 6);
   if (L && L.folded != null && L.active >= 0) {
     const d = Math.max(-range, Math.min(range, L.diff));
     const yy = cy - d * k, col = diffColor(L.diff);
@@ -520,9 +520,9 @@ function showResults() {
     }
   }
   const bias = devN ? (devSum / devN) * 100 : 0;
-  const biasText = Math.abs(bias) < 15 ? '음정 치우침 없음' : bias > 0 ? `전반적으로 ${Math.round(bias)}¢ 높게 부름` : `전반적으로 ${Math.round(-bias)}¢ 낮게 부름`;
+  const biasText = Math.abs(bias) < 15 ? 'No overall pitch bias' : bias > 0 ? `Overall ${Math.round(bias)}¢ sharp` : `Overall ${Math.round(-bias)}¢ flat`;
   $('#finalSummary').textContent =
-    `${biasText} · 높았던 음 ${hiN}개 · 낮았던 음 ${loN}개 · 소리 낸 비율 ${frames ? Math.round((voicedFrames / frames) * 100) : 0}%`;
+    `${biasText} · ${hiN} note(s) too high · ${loN} note(s) too low · voiced ${frames ? Math.round((voicedFrames / frames) * 100) : 0}%`;
   $('#result').hidden = false;
   drawOverview();
 }
@@ -579,7 +579,7 @@ function addSong(song, audioBuffer = null) {
   S.songs.push({ song, audioBuffer });
   const opt = document.createElement('option');
   opt.value = S.songs.length - 1;
-  opt.textContent = `${song.artist ? song.artist + ' – ' : ''}${song.title}${audioBuffer ? '' : ' (합성 가이드)'}`;
+  opt.textContent = `${song.artist ? song.artist + ' – ' : ''}${song.title}${audioBuffer ? '' : ' (synth guide)'}`;
   $('#song').appendChild(opt);
   $('#song').value = opt.value;
   selectSong(S.songs.length - 1);
@@ -599,7 +599,7 @@ function selectSong(i) {
 async function loadFiles(files) {
   files = [...files];
   const txts = files.filter((f) => /\.txt$/i.test(f.name));
-  if (!txts.length) { alert('UltraStar .txt 파일이 필요합니다.'); return; }
+  if (!txts.length) { alert('An UltraStar .txt file is required.'); return; }
   const ctx = ensureCtx();
   for (const tf of txts) {
     try {

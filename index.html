@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,43 +11,43 @@
     <div class="brand">🎤 Perfect Score <span class="sub">baseline</span></div>
 
     <div class="group">
-      <select id="song" title="곡 선택"></select>
-      <button id="loadBtn" title="UltraStar .txt + 오디오(mp3/ogg/m4a) 파일을 함께 선택">곡 파일 불러오기…</button>
+      <select id="song" title="Choose a song"></select>
+      <button id="loadBtn" title="Select an UltraStar .txt together with its audio file (mp3/ogg/m4a)">Load song files…</button>
       <input id="fileInput" type="file" multiple accept=".txt,audio/*" hidden />
     </div>
 
     <div class="group">
-      <label>입력
+      <label>Input
         <select id="inputMode">
-          <option value="mic">마이크</option>
-          <option value="auto">데모 가수 (자동)</option>
+          <option value="mic">Microphone</option>
+          <option value="auto">Demo singer (auto)</option>
         </select>
       </label>
-      <label>난이도
+      <label>Difficulty
         <select id="tol">
-          <option value="1.5">쉬움 ±150¢</option>
-          <option value="0.75" selected>보통 ±75¢</option>
-          <option value="0.35">어려움 ±35¢</option>
+          <option value="1.5">Easy ±150¢</option>
+          <option value="0.75" selected>Normal ±75¢</option>
+          <option value="0.35">Hard ±35¢</option>
         </select>
       </label>
-      <label><input type="checkbox" id="fold" checked /> 옥타브 무시</label>
+      <label><input type="checkbox" id="fold" checked /> Ignore octave</label>
     </div>
 
     <div class="group">
-      <label>가이드 <input type="range" id="guideVol" min="0" max="1" step="0.05" value="0.5" /></label>
-      <label>반주 <input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.8" /></label>
-      <label title="마이크/블루투스 지연 보정">지연 <input type="range" id="latency" min="0" max="400" step="10" value="120" /><span id="latencyVal">120ms</span></label>
+      <label>Guide <input type="range" id="guideVol" min="0" max="1" step="0.05" value="0.5" /></label>
+      <label>Backing <input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.8" /></label>
+      <label title="Compensate for mic / Bluetooth latency">Latency <input type="range" id="latency" min="0" max="400" step="10" value="120" /><span id="latencyVal">120ms</span></label>
     </div>
 
     <div class="group right">
-      <button id="startBtn" class="primary">▶ 시작</button>
-      <button id="exportBtn" title="노래한 피치 기록(JSON) 저장" disabled>기록 저장</button>
+      <button id="startBtn" class="primary">▶ Start</button>
+      <button id="exportBtn" title="Save your sung pitch data as JSON" disabled>Save take</button>
     </div>
   </header>
 
   <main>
     <canvas id="stage"></canvas>
-    <div id="hint" class="hint">헤드폰을 쓰면 반주가 마이크로 새어 들어가지 않아 인식이 정확해집니다. · 파일을 이 창에 끌어다 놓아도 됩니다.</div>
+    <div id="hint" class="hint">Use headphones so the backing track does not leak into the mic and confuse pitch detection. · You can also drag and drop song files onto this window.</div>
     <div id="result" class="overlay" hidden>
       <div class="card">
         <div class="score-label">SCORE</div>
@@ -55,9 +55,9 @@
         <div id="finalSummary" class="summary"></div>
         <canvas id="overview"></canvas>
         <div class="legend">
-          <span><i class="sw ok"></i>정확</span><span><i class="sw hi"></i>높음</span><span><i class="sw lo"></i>낮음</span><span><i class="sw note"></i>악보 음</span>
+          <span><i class="sw ok"></i>On pitch</span><span><i class="sw hi"></i>Too high</span><span><i class="sw lo"></i>Too low</span><span><i class="sw note"></i>Target note</span>
         </div>
-        <div class="actions"><button id="againBtn" class="primary">다시 부르기</button><button id="closeBtn">닫기</button></div>
+        <div class="actions"><button id="againBtn" class="primary">Sing again</button><button id="closeBtn">Close</button></div>
       </div>
     </div>
   </main>
