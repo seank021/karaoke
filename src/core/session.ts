@@ -22,6 +22,12 @@ import {
   type SongEntry,
 } from "@/core/types";
 
+/** Where a take was recorded: the mode route and the active `?v=` variants. */
+export interface TakeTag {
+  route: string;
+  variants: string[];
+}
+
 export interface SessionCallbacks {
   onFinish(result: ResultData): void;
   onPlayingChange(playing: boolean): void;
@@ -237,11 +243,15 @@ export class KaraokeSession {
   }
 
   /** JSON-serialisable record of the last take (legacy "Save take"). */
-  exportTake(): { filename: string; data: object } | null {
+  exportTake(tag: TakeTag = { route: "", variants: [] }): { filename: string; data: object } | null {
     const entry = this.entry;
     if (!entry || !this.trail.length) return null;
     const { song } = entry;
     const data = {
+      route: tag.route,
+      variants: tag.variants,
+      rate: this.settings.rate,
+      loop: this.settings.loop,
       song: { title: song.title, artist: song.artist, bpm: song.bpm, gap: song.gap },
       settings: { ...this.settings },
       score: scoreSoFar(song, this.noteStats),
@@ -262,7 +272,7 @@ export class KaraokeSession {
       })),
     };
     return {
-      filename: `${song.title.replace(/[^\w가-힣-]+/g, "_")}-${Date.now()}.json`,
+      filename: `${song.title.replace(/[^\w가-힣-]+/g, "_")}${tag.route ? `-${tag.route.replace(/\W+/g, "")}` : ""}${tag.variants.length ? `-v_${tag.variants.join("+")}` : ""}-${Date.now()}.json`,
       data,
     };
   }

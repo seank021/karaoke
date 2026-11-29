@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { parseVariants } from "@/modes/variants";
 import { KaraokeSession } from "@/core/session";
 import { renderResultImage } from "@/core/render/resultImage";
 import type { MicTestOptions } from "@/core/engine";
@@ -144,7 +145,10 @@ export function useKaraoke() {
   );
 
   const saveTake = useCallback(() => {
-    const take = session.exportTake();
+    const take = session.exportTake({
+      route: window.location.pathname,
+      variants: parseVariants(new URLSearchParams(window.location.search).get("v")),
+    });
     if (!take) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(take.data)], { type: "application/json" }));
     const a = document.createElement("a");
