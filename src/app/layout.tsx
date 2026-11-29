@@ -20,7 +20,11 @@ export const viewport: Viewport = {
   themeColor: "#0b0d1a",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" className={`${geistSans.variable} dark h-full antialiased`}>
       <body className="min-h-dvh bg-background text-foreground">{children}</body>
