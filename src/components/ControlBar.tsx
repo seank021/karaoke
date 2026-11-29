@@ -23,6 +23,7 @@ export interface ControlBarProps {
   settings: Settings;
   onSettingsChange(patch: Partial<Settings>): void;
   playing: boolean;
+  songDuration: number;
   canSave: boolean;
   onStartStop(): void;
   onSave(): void;
@@ -79,6 +80,7 @@ export function ControlBar(props: ControlBarProps) {
       variant={variant}
       layout="stacked"
       playing={props.playing}
+      songDuration={props.songDuration}
       onCalibrate={() => setCalibrationOpen(true)}
       onTestMic={() => setMicTestOpen(true)}
     />
@@ -136,6 +138,7 @@ export function ControlBar(props: ControlBarProps) {
             variant={variant}
             layout="toolbar"
             playing={props.playing}
+            songDuration={props.songDuration}
             onCalibrate={() => setCalibrationOpen(true)}
             onTestMic={() => setMicTestOpen(true)}
           />

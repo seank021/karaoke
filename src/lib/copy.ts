@@ -58,7 +58,11 @@ export type CopyKey =
   | "singAgain"
   | "close"
   | "settings"
-  | "micError";
+  | "micError"
+  | "speed"
+  | "abLoop"
+  | "loopStart"
+  | "loopEnd";
 const copy: Record<CopyKey, Record<Variant, string>> = {
   hint: {
     long: "Use headphones so the backing track does not leak into the mic and confuse pitch detection. · You can also drag and drop song files onto this window.",
@@ -162,6 +166,10 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   close: { long: "Close", short: "Close" },
   settings: { long: "Settings", short: "Settings" },
   micError: { long: "Microphone error: ", short: "Mic error: " },
+  speed: { long: "Speed", short: "Speed" },
+  abLoop: { long: "A-B loop", short: "A-B loop" },
+  loopStart: { long: "Loop start", short: "Start" },
+  loopEnd: { long: "Loop end", short: "End" },
 };
 export function t(key: CopyKey, v: Variant): string {
   return copy[key][v];

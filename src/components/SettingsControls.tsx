@@ -10,15 +10,18 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Settings } from "@/core/types";
 import { t, type Variant } from "@/lib/copy";
 import { AudioLines, Timer } from "lucide-react";
+import { clampLoop } from "@/core/loop";
 export interface SettingsControlsProps {
   settings: Settings;
   onSettingsChange(patch: Partial<Settings>): void;
   variant: Variant;
   layout: "inline" | "stacked" | "toolbar";
   playing: boolean;
+  songDuration: number;
   onCalibrate(): void;
   onTestMic(): void;
 }
@@ -28,9 +31,75 @@ export function SettingsControls({
   variant,
   layout,
   playing,
+  songDuration,
   onCalibrate,
   onTestMic,
 }: SettingsControlsProps) {
+  const formatTime = (seconds: number) => {
+    const total = Math.floor(seconds);
+    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+  };
+  const speedControl = (
+    <div className="flex items-center gap-2">
+      <span className="text-sm text-muted-foreground">{t("speed", variant)}</span>
+      <ToggleGroup
+        value={[String(settings.rate)]}
+        onValueChange={(values) => {
+          const value = values[0];
+          if (value) onSettingsChange({ rate: Number(value) });
+        }}
+        disabled={playing}
+        variant="outline"
+        size="sm"
+        spacing={0}
+        aria-label={t("speed", variant)}
+      >
+        {[0.5, 0.75, 1].map((rate) => (
+          <ToggleGroupItem key={rate} value={String(rate)} aria-label={`${rate}x`}>
+            {rate}x
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+  const loopControl = (
+    <div className={`${layout === "stacked" ? "grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3" : "flex items-center gap-3"} min-w-0`}>
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-muted-foreground whitespace-nowrap">{t("abLoop", variant)}</span>
+        <Switch
+          aria-label={t("abLoop", variant)}
+          checked={settings.loop.enabled}
+          onCheckedChange={(enabled) => onSettingsChange({
+            loop: {
+              ...settings.loop,
+              enabled,
+              ...(enabled && settings.loop.end <= settings.loop.start && songDuration > 0
+                ? { start: 0, end: songDuration }
+                : {}),
+            },
+          })}
+        />
+      </div>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="text-xs tabular-nums text-muted-foreground">{formatTime(settings.loop.start)}</span>
+        <Slider
+          aria-label={`${t("loopStart", variant)} – ${t("loopEnd", variant)}`}
+          className="w-full py-3"
+          value={[settings.loop.start, settings.loop.end]}
+          min={0}
+          max={Math.max(0, songDuration)}
+          step={0.1}
+          disabled={songDuration <= 0}
+          onValueChange={(values) => {
+            if (!Array.isArray(values) || values.length < 2) return;
+            const range = clampLoop(values[0], values[1], songDuration);
+            onSettingsChange({ loop: { ...settings.loop, ...range } });
+          }}
+        />
+        <span className="text-xs tabular-nums text-muted-foreground">{formatTime(settings.loop.end)}</span>
+      </div>
+    </div>
+  );
   if (layout === "toolbar") {
     const toolbarSelect = (
       title: string,
@@ -103,6 +172,7 @@ export function SettingsControls({
             (value) =>
               onSettingsChange({ inputMode: value as Settings["inputMode"] }),
           )}
+          {speedControl}
           {toolbarSelect(
             t("difficulty", variant),
             "w-40",
@@ -129,6 +199,9 @@ export function SettingsControls({
               }
             />
           </div>
+        </div>
+        <div className="flex flex-1 items-center gap-3">
+          {loopControl}
         </div>
         <div className="h-5 w-px shrink-0 bg-border" />
         <div className="flex items-center gap-3">
@@ -291,6 +364,8 @@ export function SettingsControls({
           (musicVol) => onSettingsChange({ musicVol }),
         )}
       </div>
+      <div className={group}>{speedControl}</div>
+      <div className={group}>{loopControl}</div>
     </div>
   );
 }

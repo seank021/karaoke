@@ -61,6 +61,8 @@ export interface Settings {
   guideVol: number; // 0..1
   musicVol: number; // 0..1
   inputMode: InputMode;
+  rate: number;
+  loop: { enabled: boolean; start: number; end: number };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,6 +72,8 @@ export const DEFAULT_SETTINGS: Settings = {
   guideVol: 0.5,
   musicVol: 0.8,
   inputMode: "mic",
+  rate: 1,
+  loop: { enabled: false, start: 0, end: 0 },
 };
 
 export interface PitchResult {

@@ -27,6 +27,7 @@ export function KaraokeApp() {
         settings={k.settings}
         onSettingsChange={k.updateSettings}
         playing={k.playing}
+        songDuration={k.session.song?.song.duration ?? 0}
         canSave={k.canSave}
         onStartStop={k.startStop}
         onSave={k.saveTake}

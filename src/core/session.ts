@@ -39,6 +39,8 @@ export class KaraokeSession {
   private smooth: number[] = [];
   private lastTarget = 64;
   private rs: RenderState | null = null;
+  private playbackBuffer: AudioBuffer | null = null;
+  private restartingLoop = false;
 
   constructor(private cb: SessionCallbacks) {}
 
@@ -128,7 +130,18 @@ export class KaraokeSession {
       this.rs.popup = null;
       this.rs.score = 0;
     }
-    await this.engine.startPlayback(entry.song, entry.audioBuffer, this.settings.inputMode);
+    try {
+      this.playbackBuffer = entry.audioBuffer
+        ? await this.engine.stretchBuffer(entry.audioBuffer, this.settings.rate)
+        : null;
+      await this.engine.startPlayback(entry.song, this.playbackBuffer, this.settings.inputMode, {
+        rate: this.settings.rate,
+        from: 0,
+      });
+    } catch (e) {
+      this.cb.onError(`Could not prepare audio: ${e instanceof Error ? e.message : String(e)}`);
+      return;
+    }
     this.cb.onPlayingChange(true);
   }
 
@@ -155,6 +168,32 @@ export class KaraokeSession {
     const rs = this.rs;
     if (!entry || !rs) return;
     const t = this.engine.now();
+    const loop = this.settings.loop;
+    const lag = FFT / 2 / this.engine.sampleRate +
+      (this.settings.inputMode === "mic" ? this.settings.latency : 0);
+    const td = t - lag;
+    if (this.engine.playing && loop.enabled && loop.end > loop.start && td >= loop.end && !this.restartingLoop) {
+      this.restartingLoop = true;
+      this.trail = this.trail.filter((d) => d.t < loop.start);
+      for (const note of entry.song.notes) {
+        if (note.t1 < loop.start || note.t0 > loop.end) continue;
+        this.noteStats[note.idx] = { frames: 0, hits: 0, devSum: 0, devN: 0, segs: [] };
+      }
+      entry.song.lines.forEach((line, index) => {
+        if (line.some((note) => note.t1 >= loop.start && note.t0 <= loop.end)) {
+          this.lineDone.delete(index);
+        }
+      });
+      rs.trail = this.trail;
+      rs.popup = null;
+      void this.engine.restartPlayback(entry.song, this.playbackBuffer, this.settings.inputMode, {
+        rate: this.settings.rate,
+        from: loop.start,
+      }).finally(() => {
+        this.restartingLoop = false;
+      });
+      return;
+    }
     rs.t = t;
     rs.playing = this.engine.playing;
     rs.settings = this.settings;
@@ -172,10 +211,6 @@ export class KaraokeSession {
       } else this.smooth = [];
 
       // The analysed window is centred ~half a buffer in the past, plus device input latency.
-      const lag =
-        FFT / 2 / this.engine.sampleRate +
-        (this.settings.inputMode === "mic" ? this.settings.latency : 0);
-      const td = t - lag;
       const notes = entry.song.notes;
       const active = noteAt(notes, td);
       const target =
@@ -191,7 +226,7 @@ export class KaraokeSession {
         recordFrame(entry.song, this.noteStats, det, this.settings);
         const popup = rateFinishedLines(entry.song, this.noteStats, this.lineDone, td, t);
         if (popup) rs.popup = popup;
-        if (td > entry.song.duration + 1.2) this.stop(true);
+        if (!loop.enabled && td > entry.song.duration + 1.2) this.stop(true);
       }
     }
     rs.score = scoreSoFar(entry.song, this.noteStats, this.engine.playing ? t : Infinity);

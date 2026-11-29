@@ -5,6 +5,10 @@ import {
 } from "@/core/calibration";
 import { FFT } from "@/lib/theme";
 import type { InputMode, PitchResult, Song } from "@/core/types";
+import { SimpleFilter, SoundTouch, WebAudioBufferSource } from "soundtouchjs";
+import { elapsedToSongTime, songToBufferTime, songToContextTime } from "@/core/loop";
+
+const stretchedBuffers = new WeakMap<AudioBuffer, Map<number, Promise<AudioBuffer>>>();
 
 export interface MicTestOptions {
   signal?: AbortSignal;
@@ -29,6 +33,8 @@ export class AudioEngine {
   private autoNodes: AudioScheduledSourceNode[] = [];
   private scheduled: AudioScheduledSourceNode[] = [];
   private startAt = 0;
+  private offset = 0;
+  private rate = 1;
   private pausedT = 0;
   private _playing = false;
   private vols = { guide: 0.5, music: 0.8 };
@@ -79,6 +85,51 @@ export class AudioEngine {
 
   async decodeAudio(data: ArrayBuffer): Promise<AudioBuffer> {
     return this.ensureCtx().decodeAudioData(data);
+  }
+
+  /** Prepare tempo-only stretching off the playback path; results are cached per buffer and rate. */
+  async stretchBuffer(buffer: AudioBuffer, rate: number): Promise<AudioBuffer> {
+    if (rate === 1) return buffer;
+    let byRate = stretchedBuffers.get(buffer);
+    if (!byRate) {
+      byRate = new Map();
+      stretchedBuffers.set(buffer, byRate);
+    }
+    const cached = byRate.get(rate);
+    if (cached) return cached;
+    const task = Promise.resolve().then(() => {
+      const ctx = this.ensureCtx();
+      const touch = new SoundTouch();
+      touch.tempo = rate;
+      const filter = new SimpleFilter(new WebAudioBufferSource(buffer), touch);
+      const wanted = Math.ceil(buffer.length / rate);
+      const interleaved = new Float32Array(wanted * 2);
+      const chunkSize = 4096;
+      let produced = 0;
+      while (produced < wanted) {
+        const frames = Math.min(chunkSize, wanted - produced);
+        const chunk = new Float32Array(frames * 2);
+        const extracted = filter.extract(chunk, frames);
+        if (!extracted) break;
+        interleaved.set(chunk.subarray(0, extracted * 2), produced * 2);
+        produced += extracted;
+      }
+      const output = ctx.createBuffer(buffer.numberOfChannels, produced, buffer.sampleRate);
+      const left = output.getChannelData(0);
+      const right = buffer.numberOfChannels > 1 ? output.getChannelData(1) : null;
+      for (let i = 0; i < produced; i++) {
+        left[i] = interleaved[i * 2];
+        if (right) right[i] = interleaved[i * 2 + 1];
+      }
+      return output;
+    });
+    byRate.set(rate, task);
+    try {
+      return await task;
+    } catch (error) {
+      byRate.delete(rate);
+      throw error;
+    }
   }
 
   /** Connect the microphone as the pitch source. Throws on permission / device errors. */
@@ -198,7 +249,7 @@ export class AudioEngine {
   }
 
   /** Synthetic singer: follows the chart one octave down with scoops, vibrato and wrong notes. */
-  private scheduleAutoSinger(song: Song, at: number): void {
+  private scheduleAutoSinger(song: Song, at: number, offset: number, rate: number): void {
     const ctx = this.ensureCtx();
     const osc = ctx.createOscillator();
     osc.type = "sawtooth";
@@ -218,13 +269,13 @@ export class AudioEngine {
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (const n of song.notes) {
-      if (n.free) continue;
+      if (n.free || n.t0 < offset) continue;
       const r = rnd();
       if (r < 0.05) continue; // skipped note
       const err = r < 0.2 ? 1.1 : r < 0.35 ? -1.1 : (rnd() - 0.5) * 0.4;
       const target = n.midi - 12 + err;
-      const t0 = at + n.t0;
-      const t1 = at + n.t1;
+      const t0 = songToContextTime(n.t0, at, offset, rate);
+      const t1 = songToContextTime(n.t1, at, offset, rate);
       osc.frequency.setValueAtTime(midiToHz(target - 0.8), t0);
       osc.frequency.exponentialRampToValueAtTime(midiToHz(target), t0 + 0.09);
       amp.gain.setValueAtTime(0, t0);
@@ -237,16 +288,16 @@ export class AudioEngine {
     this.autoNodes = [osc, lfo];
   }
 
-  private scheduleGuide(song: Song, at: number): void {
+  private scheduleGuide(song: Song, at: number, offset: number, rate: number): void {
     const ctx = this.ensureCtx();
     for (const n of song.notes) {
-      if (n.free) continue;
+      if (n.free || n.t0 < offset) continue;
       const o = ctx.createOscillator();
       o.type = "triangle";
       o.frequency.value = midiToHz(n.midi);
       const e = ctx.createGain();
-      const t0 = at + n.t0;
-      const t1 = at + n.t1;
+      const t0 = songToContextTime(n.t0, at, offset, rate);
+      const t1 = songToContextTime(n.t1, at, offset, rate);
       e.gain.setValueAtTime(0, t0);
       e.gain.linearRampToValueAtTime(0.35, t0 + 0.015);
       e.gain.setValueAtTime(0.35, Math.max(t0 + 0.015, t1 - 0.04));
@@ -260,7 +311,9 @@ export class AudioEngine {
 
   /** Song time in seconds (negative during the count-in). */
   now(): number {
-    return this._playing && this.ctx ? this.ctx.currentTime - this.startAt : this.pausedT;
+    return this._playing && this.ctx
+      ? elapsedToSongTime(this.ctx.currentTime - this.startAt, this.rate, this.offset)
+      : this.pausedT;
   }
 
   /** Park the playhead (before the first note) while idle. */
@@ -273,21 +326,44 @@ export class AudioEngine {
     song: Song,
     audioBuffer: AudioBuffer | null,
     mode: InputMode,
+    options: { rate: number; from: number } = { rate: 1, from: 0 },
+  ): Promise<void> {
+    await this.beginPlayback(song, audioBuffer, mode, options, 0.4);
+  }
+
+  /** Restart from a song-time position without adding another count-in. */
+  async restartPlayback(
+    song: Song,
+    audioBuffer: AudioBuffer | null,
+    mode: InputMode,
+    options: { rate: number; from: number },
+  ): Promise<void> {
+    await this.beginPlayback(song, audioBuffer, mode, options, 0.02);
+  }
+
+  private async beginPlayback(
+    song: Song,
+    audioBuffer: AudioBuffer | null,
+    mode: InputMode,
+    options: { rate: number; from: number },
+    lead: number,
   ): Promise<void> {
     const ctx = this.ensureCtx();
     await ctx.resume();
     this.stopPlayback();
-    const at = ctx.currentTime + 0.4;
+    const at = ctx.currentTime + lead;
     this.startAt = at;
+    this.rate = options.rate;
+    this.offset = options.from;
     if (audioBuffer) {
       const src = ctx.createBufferSource();
       src.buffer = audioBuffer;
       src.connect(this.musicGain!);
-      src.start(at);
+      src.start(at, songToBufferTime(options.from, options.rate));
       this.scheduled.push(src);
     }
-    this.scheduleGuide(song, at);
-    if (mode === "auto") this.scheduleAutoSinger(song, at);
+    this.scheduleGuide(song, at, options.from, options.rate);
+    if (mode === "auto") this.scheduleAutoSinger(song, at, options.from, options.rate);
     this._playing = true;
   }
 
