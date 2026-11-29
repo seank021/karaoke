@@ -12,3 +12,8 @@ docs/*.md
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# GTSinger (CC BY-NC-SA 4.0): raw downloads and converted charts stay local
+/tools/data/
+/public/songs/gtsinger/
+__pycache__/
