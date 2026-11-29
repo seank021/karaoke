@@ -36,6 +36,7 @@ export type CopyKey =
   | "calibrationListeningTitle"
   | "calibrationStreak"
   | "calibrationNoSound"
+  | "calibrationNoSoundClap"
   | "calibrationResultTitle"
   | "calibrationResultBody"
   | "calibrationDone"
@@ -116,9 +117,13 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
     long: "{N} of 4 in a row",
     short: "{N} of 4 in a row",
   },
+  calibrationNoSoundClap: {
+    long: "Sound not detected? Clap louder or move closer to the mic.",
+    short: "Sound not detected? Clap louder or move closer to the mic.",
+  },
   calibrationNoSound: {
-    long: "We can't hear the beeps yet. Turn the speaker volume up.",
-    short: "We can't hear the beeps yet. Turn the speaker volume up.",
+    long: "Sound not detected? Turn the volume up.",
+    short: "Sound not detected? Turn the volume up.",
   },
   calibrationResultTitle: {
     long: "Mic delay set to {N} ms",

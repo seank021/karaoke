@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,7 +15,7 @@ import type { CalibrationMode, CalibrationOptions } from "@/lib/calibration";
 import type { Settings } from "@/lib/types";
 
 const BAR_COUNT = 40;
-const QUIET_AFTER_MS = 4000;
+const QUIET_AFTER_MS = 3000;
 
 type CalibrationState = "intro" | "listening" | "result" | "failed";
 
@@ -202,14 +203,22 @@ export function CalibrateDialog({
                 />
               ))}
             </div>
-            <p className="h-5 text-center text-sm text-muted-foreground">
-              {quiet
-                ? t("calibrationNoSound", variant)
-                : t("calibrationStreak", variant).replace(
-                    "{N}",
-                    String(streak),
-                  )}
+            <p className="text-center text-sm text-muted-foreground">
+              {t("calibrationStreak", variant).replace("{N}", String(streak))}
             </p>
+            <div className="h-14 w-full">
+              {quiet && (
+                <div
+                  role="status"
+                  className="flex items-center gap-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm"
+                >
+                  <VolumeX className="size-4 shrink-0 text-amber-500" />
+                  {mode === "clap"
+                    ? t("calibrationNoSoundClap", variant)
+                    : t("calibrationNoSound", variant)}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
