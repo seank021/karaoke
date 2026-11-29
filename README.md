@@ -5,7 +5,17 @@
 > A project that helps people **practice singing better at karaoke** by visualizing singing elements (pitch, rhythm, accents, *kkeokki* pitch ornaments, dynamics, nasality, …) together with the lyrics.
 > KAIST Advanced Data Visualization (Fall 2026), Team J
 
-What this repository contains right now is the **baseline**. Like the "perfect score" mode of Korean karaoke machines (TJ, KY), it shows the melody as note bars, **listens to your singing through the microphone in real time, and tells you whether you are currently too high or too low**. The richer visualizations we build next will be compared against this baseline.
+The app has a home page with one card per **practice mode**. Each mode lives on its own route:
+
+| Route | Mode | Status |
+|---|---|---|
+| `/baseline` | Pitch-trace karaoke screen described below | Working |
+| `/harmony` | Two-voice harmony practice | Placeholder stage built from the duet fixture |
+| `/riff` | Riff / chunk practice | Placeholder stage built from the riff fixture |
+
+Design ideas inside a mode are switched with `?v=`, which takes a comma-separated list (for example `/harmony?v=a,b`). The mode reads the list with `useVariants()` from `src/modes/variants.ts`.
+
+The **baseline** is the finished mode. Like the "perfect score" mode of Korean karaoke machines (TJ, KY), it shows the melody as note bars, **listens to your singing through the microphone in real time, and tells you whether you are currently too high or too low**. The richer visualizations we build next will be compared against this baseline.
 
 ![Singing screen: note bars, your pitch trace, the "too high · go down" hint, and the pitch gauge on the right](docs/images/play.jpg)
 
@@ -33,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Then open **http://localhost:3000** in a browser (Chrome recommended). `npm test` runs the unit tests.
+Then open **http://localhost:3000** in a browser (Chrome recommended). The home page links to each mode; `/baseline` is the karaoke screen. `npm test` runs the unit tests.
 
 ### Deploying (Vercel)
 
@@ -72,6 +82,7 @@ When the song ends, a **results screen** appears:
 ![Results screen: score, summary sentence, and whole-song pitch graph](docs/images/result.jpg)
 
 - The final score.
+- **Save image** exports a PNG of the score and the pitch graph.
 - A one-line summary, e.g. "Overall 30¢ flat · 1 note(s) too high · 2 note(s) too low · voiced 98%" (voiced = the share of the song during which you were making sound).
 - **Whole-song pitch graph**: every note of the song with your pitch trace drawn on top, so you can see at a glance where you went flat or sharp.
 
@@ -88,7 +99,11 @@ When the song ends, a **results screen** appears:
 | **Guide** | Volume of the guide melody, played as a synthetic beep. |
 | **Backing** | Volume of the loaded mp3 backing track. |
 | **Latency** | Compensates for microphone input delay (default 120 ms). **If your pitch line is always drawn to the right of (later than) the bars, increase this value.** Bluetooth earphones add a lot of delay and may need 200 ms or more. |
-| **Save take** | Saves the take you just sang as a JSON file: pitch and loudness over time plus per-note hit counts. Useful for analysing user studies. |
+| **Speed** | Playback speed of 0.5×, 0.75× or 1×. The backing track is time-stretched with SoundTouch so the pitch stays the same; the guide tone is rescheduled. Can only be changed while stopped. |
+| **A–B loop** | Turn on and drag the two thumbs to choose a time range. When the playhead reaches B, playback jumps back to A and the notes in that range are scored again. |
+| **Calibrate** | Measures the mic delay from the app's own beeps (loopback), with a clap as fallback, and fills in **Latency**. A banner appears if no sound is detected for 3 seconds. |
+| **Test mic** | Shows a live level meter and the detected note, and lets you record and play back a few seconds. Steady background noise is filtered out (high-pass filter plus an adaptive noise floor). |
+| **Save take** | Saves the take you just sang as a JSON file: pitch and loudness over time plus per-note hit counts. The file is tagged with the route, the active `?v=` variants, the speed and the loop range, so takes from different modes can be told apart. |
 
 ---
 
@@ -97,6 +112,10 @@ When the song ends, a **results screen** appears:
 An mp3 alone does not tell the app *which note to sing when*. So the app reads the **UltraStar `.txt` chart format**, the standard in karaoke games such as UltraStar Deluxe, Vocaluxe, Performous, and AllKaraoke.
 
 **How to load**: click **Load song files…** and select the `.txt` file **together with** its audio file (mp3/ogg/m4a/wav). Without audio, the song plays with the guide tone only.
+
+**Duets**: a file with `P1` and `P2` (and further `P3…`) lines is read as separate voice parts. Each `Song` exposes `parts` and keeps `notes` / `lines` as the merged, time-sorted view. Names can be set with `#P1:Lead` and `#P2:Harmony`.
+
+**Sidecar JSON**: an optional `<chart>.json` next to the `.txt` adds a continuous reference pitch contour (`pitchContour`) and riff/chunk annotations (`annotations`). See `public/songs/fixture-duet/duet.json` and `public/songs/fixture-riff/riff.json`.
 
 **Format example** (start of `songs/demo-twinkle/twinkle.txt`):
 
@@ -152,20 +171,24 @@ mic ──► Web Audio AnalyserNode ──► pitch detection (MPM) ──► o
 ```
 .
 ├── src/
-│   ├── app/                  # Next.js App Router (layout, page, global styles)
+│   ├── app/                  # Next.js App Router: home, /baseline, /harmony, /riff
+│   ├── modes/                # one folder per practice mode, plus ?v= parsing and fixture loading
 │   ├── components/           # one React component per file (ControlBar, StageCanvas, ResultsDialog, ...)
 │   │   └── ui/               # shadcn/ui primitives
 │   ├── hooks/                # useKaraoke (state), useBreakpoint, useCanvasSize
+│   ├── core/                 # shared by every route
+│   │   ├── types.ts          # shared contracts (Song, Part, Settings, RenderState, ...)
+│   │   ├── pitch.ts          # pitch detection (MPM), Hz↔MIDI, octave folding
+│   │   ├── ultrastar.ts      # UltraStar parser (multi-part, sidecar JSON, encoding detection)
+│   │   ├── scoring.ts        # pure scoring rules
+│   │   ├── engine.ts         # Web Audio: backing track, guide tone, mic, demo singer, time-stretch
+│   │   ├── loop.ts           # slow-down / A–B loop time mapping
+│   │   ├── calibration.ts    # mic-delay calibration
+│   │   ├── session.ts        # one run: engine + scoring, driven by tick() per frame
+│   │   └── render/           # canvas drawing (stage.ts, overview.ts), pure functions
 │   └── lib/
-│       ├── types.ts          # shared contracts (Song, Settings, RenderState, ...)
 │       ├── theme.ts          # colours and timing constants
-│       ├── copy.ts           # all UI text, with long and short (phone) variants
-│       ├── pitch.ts          # pitch detection (MPM), Hz↔MIDI, octave folding
-│       ├── ultrastar.ts      # UltraStar .txt parser (+ automatic encoding detection)
-│       ├── scoring.ts        # pure scoring rules
-│       ├── engine.ts         # Web Audio: backing track, guide tone, mic, demo singer
-│       ├── session.ts        # one run: engine + scoring, driven by tick() per frame
-│       └── render/           # canvas drawing (stage.ts, overview.ts), pure functions
+│       └── copy.ts           # all UI text, with long and short (phone) variants
 ├── public/songs/             # charts and audio (demo-twinkle is public domain)
 ├── legacy/                   # the original vanilla-JS version, kept for reference
 └── docs/images/              # README screenshots
@@ -182,7 +205,7 @@ mic ──► Web Audio AnalyserNode ──► pitch detection (MPM) ──► o
 | `drawOverview()` | Draws the whole-song pitch graph in the results dialog. |
 | `session.exportTake()` | Saves the take as JSON. |
 
-To add a new visualization, compute the feature you need in `KaraokeSession.tick()` and store it on the `Detection` (the `trail`), then draw it in `src/lib/render/stage.ts`. For example, loudness (`rms`) is already recorded on every frame.
+To add a new visualization, compute the feature you need in `KaraokeSession.tick()` and store it on the `Detection` (the `trail`), then draw it in `src/core/render/stage.ts`. For example, loudness (`rms`) is already recorded on every frame.
 
 **Text on small screens**: every user-facing string lives in `src/lib/copy.ts` with a `long` and a `short` variant; phones get the short one.
 
@@ -194,7 +217,8 @@ To add a new visualization, compute the feature you need in `KaraokeSession.tick
 - The pitch detector (MPM) is accurate on a clean voice but wobbles when the backing track leaks into the mic. That is why headphones are recommended.
 - The guide melody is a synthetic tone (triangle wave), not a human voice.
 - Scoring looks at pitch only. Rhythm (onset timing), loudness, and ornaments are not scored yet.
-- For duet files, only the first part is read.
+- `/harmony` and `/riff` are placeholder stages; they show the fixture data but have no real visualization yet.
+- Slow-down time-stretches the backing track in the browser before playback starts, so the first start at a new speed takes a moment on long songs.
 
 **Ideas for next steps**
 - [ ] Extra per-note channels: dynamics (loudness), vibrato (rate and depth), onset-timing error, and **kkeokki / scoop contour** visualization
