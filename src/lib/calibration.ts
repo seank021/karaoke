@@ -1,14 +1,22 @@
-const CLICK_COUNT = 4;
-const CLICK_INTERVAL = 1;
-const CLICK_DURATION = 0.01;
+const BEAT_INTERVAL = 0.8;
+const BEAT_DURATION = 0.01;
+const LOOKAHEAD = 2;
 const MATCH_EARLY = 0.15;
 const MATCH_LATE = 0.6;
-const MIN_MATCHES = 3;
+const REQUIRED_STREAK = 4;
+const MAX_SPREAD = 0.15;
+const TIMEOUT = 30;
 const REFRACTORY = 0.25;
+const LEVEL_INTERVAL = 40;
 
 export interface CalibrationOptions {
   signal?: AbortSignal;
-  onClick?(index: number): void;
+  /** Fired when each metronome beat sounds. */
+  onBeat?(index: number): void;
+  /** Live input loudness (RMS, 0..1) for the level meter. */
+  onLevel?(level: number): void;
+  /** Current run of consecutive heard beats. */
+  onStreak?(count: number): void;
 }
 
 function median(values: number[]): number {
@@ -19,11 +27,15 @@ function median(values: number[]): number {
     : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-/** Measure input delay against four scheduled clicks using an existing audio input. */
+/**
+ * Play a steady beat and wait for the user to clap along on an existing audio
+ * input. Resolves with the median delay (seconds) once four consecutive beats
+ * were heard consistently, or null after a timeout.
+ */
 export async function calibrateMicDelay(
   context: AudioContext,
   input: AudioNode,
-  { signal, onClick }: CalibrationOptions = {},
+  { signal, onBeat, onLevel, onStreak }: CalibrationOptions = {},
 ): Promise<number | null> {
   const analyser = context.createAnalyser();
   analyser.fftSize = 512;
@@ -35,20 +47,20 @@ export async function calibrateMicDelay(
       const frame = new Float32Array(analyser.fftSize);
       const onsets: number[] = [];
       const sources: OscillatorNode[] = [];
-      const progressTimers: ReturnType<typeof setTimeout>[] = [];
+      const beatTimers: ReturnType<typeof setTimeout>[] = [];
       const t0 = context.currentTime;
-      const clickTimes = Array.from(
-        { length: CLICK_COUNT },
-        (_, index) => t0 + (index + 1) * CLICK_INTERVAL,
-      );
+      const beatTime = (index: number) => t0 + 1 + index * BEAT_INTERVAL;
+      let scheduled = 0;
+      let evaluated = 0;
+      let delays: number[] = [];
       let noiseFloor = 0.01;
       let lastOnset = -Infinity;
+      let lastLevelAt = 0;
       let settled = false;
 
       const cleanup = () => {
-        clearInterval(sampleTimer);
-        clearTimeout(resultTimer);
-        for (const timer of progressTimers) clearTimeout(timer);
+        clearInterval(timer);
+        for (const t of beatTimers) clearTimeout(t);
         for (const source of sources) {
           try {
             source.stop();
@@ -71,37 +83,39 @@ export async function calibrateMicDelay(
         reject(new DOMException("Calibration cancelled", "AbortError"));
       };
 
-      for (const [index, clickTime] of clickTimes.entries()) {
+      const scheduleBeat = (index: number) => {
+        const at = beatTime(index);
         const oscillator = context.createOscillator();
         const gain = context.createGain();
-        oscillator.frequency.setValueAtTime(1000, clickTime);
-        gain.gain.setValueAtTime(0, clickTime);
-        gain.gain.linearRampToValueAtTime(0.25, clickTime + 0.001);
-        gain.gain.setValueAtTime(0.25, clickTime + 0.008);
-        gain.gain.linearRampToValueAtTime(0, clickTime + CLICK_DURATION);
+        oscillator.frequency.setValueAtTime(1000, at);
+        gain.gain.setValueAtTime(0, at);
+        gain.gain.linearRampToValueAtTime(0.25, at + 0.001);
+        gain.gain.setValueAtTime(0.25, at + 0.008);
+        gain.gain.linearRampToValueAtTime(0, at + BEAT_DURATION);
         oscillator.connect(gain).connect(context.destination);
-        oscillator.start(clickTime);
-        oscillator.stop(clickTime + CLICK_DURATION);
+        oscillator.start(at);
+        oscillator.stop(at + BEAT_DURATION);
         sources.push(oscillator);
-
-        progressTimers.push(
+        beatTimers.push(
           setTimeout(
-            () => onClick?.(index),
-            Math.max(0, (clickTime - context.currentTime) * 1000),
+            () => onBeat?.(index),
+            Math.max(0, (at - context.currentTime) * 1000),
           ),
         );
-      }
+      };
 
-      const sampleTimer = setInterval(() => {
-        analyser.getFloatTimeDomainData(
-          frame as Float32Array<ArrayBuffer>,
-        );
+      const timer = setInterval(() => {
+        const now = context.currentTime;
+
+        // Keep a short queue of upcoming beats scheduled.
+        while (beatTime(scheduled) < now + LOOKAHEAD) scheduleBeat(scheduled++);
+
+        analyser.getFloatTimeDomainData(frame as Float32Array<ArrayBuffer>);
         let sumSquares = 0;
         for (const sample of frame) sumSquares += sample * sample;
         const rms = Math.sqrt(sumSquares / frame.length);
         const threshold = Math.max(0.05, 4 * noiseFloor);
-        const frameTime =
-          context.currentTime - frame.length / context.sampleRate / 2;
+        const frameTime = now - frame.length / context.sampleRate / 2;
 
         if (rms > threshold && frameTime - lastOnset >= REFRACTORY) {
           onsets.push(frameTime);
@@ -109,31 +123,37 @@ export async function calibrateMicDelay(
         } else if (rms <= threshold) {
           noiseFloor = noiseFloor * 0.95 + rms * 0.05;
         }
-      }, 10);
 
-      const resultTimer = setTimeout(
-        () => {
-          const delays = clickTimes.flatMap((clickTime) => {
-            const onset = onsets.find(
-              (candidate) =>
-                candidate >= clickTime - MATCH_EARLY &&
-                candidate <= clickTime + MATCH_LATE,
-            );
-            return onset === undefined ? [] : [onset - clickTime];
-          });
-          finish(
-            delays.length >= MIN_MATCHES
-              ? Math.min(0.4, Math.max(0.03, median(delays)))
-              : null,
+        if (performance.now() - lastLevelAt >= LEVEL_INTERVAL) {
+          lastLevelAt = performance.now();
+          onLevel?.(rms);
+        }
+
+        // Judge every beat whose matching window has fully elapsed.
+        while (beatTime(evaluated) + MATCH_LATE <= now) {
+          const at = beatTime(evaluated);
+          const onset = onsets.find(
+            (c) => c >= at - MATCH_EARLY && c <= at + MATCH_LATE,
           );
-        },
-        Math.max(
-          0,
-          (clickTimes[clickTimes.length - 1] + MATCH_LATE -
-            context.currentTime) *
-            1000,
-        ),
-      );
+          if (onset === undefined) delays = [];
+          else delays = [...delays, onset - at].slice(-REQUIRED_STREAK);
+          evaluated++;
+          onStreak?.(delays.length);
+
+          if (delays.length === REQUIRED_STREAK) {
+            const spread = Math.max(...delays) - Math.min(...delays);
+            if (spread <= MAX_SPREAD) {
+              finish(Math.min(0.4, Math.max(0.03, median(delays))));
+              return;
+            }
+            // Inconsistent timing: drop the oldest and keep listening.
+            delays = delays.slice(1);
+            onStreak?.(delays.length);
+          }
+        }
+
+        if (now - t0 > TIMEOUT) finish(null);
+      }, 10);
 
       if (signal?.aborted) abort();
       else signal?.addEventListener("abort", abort, { once: true });

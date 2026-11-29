@@ -13,6 +13,9 @@ import { t, type Variant } from "@/lib/copy";
 import type { CalibrationOptions } from "@/lib/calibration";
 import type { Settings } from "@/lib/types";
 
+const BAR_COUNT = 40;
+const QUIET_AFTER_MS = 4000;
+
 type CalibrationState = "intro" | "listening" | "result" | "failed";
 
 export interface CalibrateDialogProps {
@@ -31,7 +34,11 @@ export function CalibrateDialog({
   onSettingsChange,
 }: CalibrateDialogProps) {
   const [state, setState] = useState<CalibrationState>("intro");
-  const [completedClicks, setCompletedClicks] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [pulse, setPulse] = useState(false);
+  const [levels, setLevels] = useState<number[]>(() => Array(BAR_COUNT).fill(0));
+  const [quiet, setQuiet] = useState(false);
+  const loudAt = useRef(0);
   const [resultMs, setResultMs] = useState(0);
   const active = useRef<AbortController | null>(null);
 
@@ -45,7 +52,7 @@ export function CalibrateDialog({
   const close = () => {
     cancelActive();
     setState("intro");
-    setCompletedClicks(0);
+    setStreak(0);
     onOpenChange(false);
   };
 
@@ -53,13 +60,26 @@ export function CalibrateDialog({
     cancelActive();
     const controller = new AbortController();
     active.current = controller;
-    setCompletedClicks(0);
+    setStreak(0);
+    setQuiet(false);
+    setLevels(Array(BAR_COUNT).fill(0));
+    loudAt.current = performance.now();
     setState("listening");
 
     try {
       const result = await onCalibrate({
         signal: controller.signal,
-        onClick: (index) => setCompletedClicks(index + 1),
+        onBeat: () => {
+          setPulse(true);
+          setTimeout(() => setPulse(false), 140);
+        },
+        onStreak: setStreak,
+        onLevel: (rms) => {
+          const level = Math.min(1, rms / 0.25) ** 0.6;
+          if (level > 0.12) loudAt.current = performance.now();
+          setQuiet(performance.now() - loudAt.current > QUIET_AFTER_MS);
+          setLevels((prev) => [...prev.slice(1), level]);
+        },
       });
       if (active.current !== controller) return;
       if (result == null) {
@@ -116,6 +136,11 @@ export function CalibrateDialog({
               </DialogDescription>
             </div>
           )}
+          {state === "listening" && (
+            <DialogDescription>
+              {t("calibrationIntroBody", variant)}
+            </DialogDescription>
+          )}
           {state === "result" && (
             <DialogDescription>
               {t("calibrationResultBody", variant)}
@@ -129,22 +154,55 @@ export function CalibrateDialog({
         </DialogHeader>
 
         {state === "listening" && (
-          <div
-            role="progressbar"
-            aria-label={t("calibrationListeningTitle", variant)}
-            aria-valuemin={0}
-            aria-valuemax={4}
-            aria-valuenow={completedClicks}
-            className="flex justify-center gap-3 py-6"
-          >
-            {Array.from({ length: 4 }, (_, index) => (
-              <span
-                key={index}
-                className={`size-3 rounded-full ${
-                  index < completedClicks ? "bg-primary" : "bg-muted"
+          <div className="flex flex-col items-center gap-5 py-2">
+            <div
+              className={`flex size-20 items-center justify-center rounded-full bg-primary/10 transition-transform duration-100 ${
+                pulse ? "scale-110" : "scale-100"
+              }`}
+            >
+              <div
+                className={`size-8 rounded-full bg-primary transition-opacity duration-100 ${
+                  pulse ? "opacity-100" : "opacity-40"
                 }`}
               />
-            ))}
+            </div>
+            <div
+              aria-hidden
+              className="flex h-12 w-full items-center justify-center gap-[3px]"
+            >
+              {levels.map((level, index) => (
+                <span
+                  key={index}
+                  className="w-1 rounded-full bg-foreground/70"
+                  style={{ height: `${Math.max(4, level * 100)}%` }}
+                />
+              ))}
+            </div>
+            <div
+              role="progressbar"
+              aria-label={t("calibrationListeningTitle", variant)}
+              aria-valuemin={0}
+              aria-valuemax={4}
+              aria-valuenow={streak}
+              className="flex gap-3"
+            >
+              {Array.from({ length: 4 }, (_, index) => (
+                <span
+                  key={index}
+                  className={`size-3 rounded-full transition-colors ${
+                    index < streak ? "bg-primary" : "bg-muted"
+                  }`}
+                />
+              ))}
+            </div>
+            <p className="h-5 text-center text-sm text-muted-foreground">
+              {quiet
+                ? t("calibrationNoSound", variant)
+                : t("calibrationStreak", variant).replace(
+                    "{N}",
+                    String(streak),
+                  )}
+            </p>
           </div>
         )}
 

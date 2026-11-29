@@ -25,6 +25,8 @@ export type CopyKey =
   | "calibrationStart"
   | "calibrationCancel"
   | "calibrationListeningTitle"
+  | "calibrationStreak"
+  | "calibrationNoSound"
   | "calibrationResultTitle"
   | "calibrationResultBody"
   | "calibrationDone"
@@ -70,8 +72,8 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
     short: "Calibrate mic delay",
   },
   calibrationIntroBody: {
-    long: "You'll hear 4 clicks. Clap or say 'ha' right on each click.",
-    short: "You'll hear 4 clicks. Clap or say 'ha' right on each click.",
+    long: "Clap or say 'ha' on every beat. Keep going until 4 beats in a row are heard.",
+    short: "Clap or say 'ha' on every beat. Keep going until 4 beats in a row are heard.",
   },
   calibrationIntroNote: {
     long: "Use the same headphones or mic you'll sing with.",
@@ -80,8 +82,16 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   calibrationStart: { long: "Start", short: "Start" },
   calibrationCancel: { long: "Cancel", short: "Cancel" },
   calibrationListeningTitle: {
-    long: "Clap on each click",
-    short: "Clap on each click",
+    long: "Follow this beat",
+    short: "Follow this beat",
+  },
+  calibrationStreak: {
+    long: "{N} of 4 in a row",
+    short: "{N} of 4 in a row",
+  },
+  calibrationNoSound: {
+    long: "We can't hear you yet. Clap louder or move closer to the mic.",
+    short: "We can't hear you yet. Clap louder or move closer to the mic.",
   },
   calibrationResultTitle: {
     long: "Mic delay set to {N} ms",
@@ -98,8 +108,8 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
     short: "Couldn't hear you clearly",
   },
   calibrationFailedBody: {
-    long: "Move closer to the mic, clap louder, and try again.",
-    short: "Move closer to the mic, clap louder, and try again.",
+    long: "We couldn't catch 4 beats in a row. Clap louder, stay on the beat, and try again.",
+    short: "We couldn't catch 4 beats in a row. Clap louder, stay on the beat, and try again.",
   },
   songPicker: { long: "Choose a song", short: "Choose a song" },
   save: { long: "Save take", short: "Save" },
