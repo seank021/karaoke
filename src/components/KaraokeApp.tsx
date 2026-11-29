@@ -30,6 +30,7 @@ export function KaraokeApp() {
         onSave={k.saveTake}
         onSongChange={k.selectSong}
         onLoadFiles={k.loadFiles}
+        onCalibrate={k.calibrate}
       />
 
       <main

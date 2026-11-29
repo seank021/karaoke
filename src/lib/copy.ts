@@ -16,6 +16,21 @@ export type CopyKey =
   | "guide"
   | "backing"
   | "latency"
+  | "performanceGroup"
+  | "mixGroup"
+  | "calibrate"
+  | "calibrationIntroTitle"
+  | "calibrationIntroBody"
+  | "calibrationIntroNote"
+  | "calibrationStart"
+  | "calibrationCancel"
+  | "calibrationListeningTitle"
+  | "calibrationResultTitle"
+  | "calibrationResultBody"
+  | "calibrationDone"
+  | "calibrationTryAgain"
+  | "calibrationFailedTitle"
+  | "calibrationFailedBody"
   | "songPicker"
   | "save"
   | "start"
@@ -36,17 +51,56 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   },
   load: { long: "Load song files…", short: "Load files" },
   demoSinger: { long: "Demo singer (auto)", short: "Demo" },
-  difficultyEasy: { long: "Easy ±150¢", short: "Easy" },
-  difficultyNormal: { long: "Normal ±75¢", short: "Normal" },
-  difficultyHard: { long: "Hard ±35¢", short: "Hard" },
+  difficultyEasy: { long: "Easy", short: "Easy" },
+  difficultyNormal: { long: "Normal", short: "Normal" },
+  difficultyHard: { long: "Hard", short: "Hard" },
   input: { long: "Input", short: "Input" },
   microphone: { long: "Microphone", short: "Mic" },
   demo: { long: "Demo singer (auto)", short: "Demo" },
   difficulty: { long: "Difficulty", short: "Difficulty" },
   ignoreOctave: { long: "Ignore octave", short: "Ignore octave" },
-  guide: { long: "Guide", short: "Guide" },
-  backing: { long: "Backing", short: "Backing" },
+  guide: { long: "Pitch guide", short: "Pitch guide" },
+  backing: { long: "Backing track", short: "Backing track" },
   latency: { long: "Latency", short: "Latency" },
+  performanceGroup: { long: "Performance", short: "Performance" },
+  mixGroup: { long: "Mix", short: "Mix" },
+  calibrate: { long: "Calibrate", short: "Calibrate" },
+  calibrationIntroTitle: {
+    long: "Calibrate mic delay",
+    short: "Calibrate mic delay",
+  },
+  calibrationIntroBody: {
+    long: "You'll hear 4 clicks. Clap or say 'ha' right on each click.",
+    short: "You'll hear 4 clicks. Clap or say 'ha' right on each click.",
+  },
+  calibrationIntroNote: {
+    long: "Use the same headphones or mic you'll sing with.",
+    short: "Use the same headphones or mic you'll sing with.",
+  },
+  calibrationStart: { long: "Start", short: "Start" },
+  calibrationCancel: { long: "Cancel", short: "Cancel" },
+  calibrationListeningTitle: {
+    long: "Clap on each click",
+    short: "Clap on each click",
+  },
+  calibrationResultTitle: {
+    long: "Mic delay set to {N} ms",
+    short: "Mic delay set to {N} ms",
+  },
+  calibrationResultBody: {
+    long: "Scoring is now adjusted for your setup.",
+    short: "Scoring is now adjusted for your setup.",
+  },
+  calibrationDone: { long: "Done", short: "Done" },
+  calibrationTryAgain: { long: "Try again", short: "Try again" },
+  calibrationFailedTitle: {
+    long: "Couldn't hear you clearly",
+    short: "Couldn't hear you clearly",
+  },
+  calibrationFailedBody: {
+    long: "Move closer to the mic, clap louder, and try again.",
+    short: "Move closer to the mic, clap louder, and try again.",
+  },
   songPicker: { long: "Choose a song", short: "Choose a song" },
   save: { long: "Save take", short: "Save" },
   start: { long: "Start", short: "Start" },

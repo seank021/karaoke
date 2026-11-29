@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { KaraokeSession } from "@/lib/session";
+import type { CalibrationOptions } from "@/lib/calibration";
 import { decodeSongText, parseUltraStar } from "@/lib/ultrastar";
 import {
   DEFAULT_SETTINGS,
@@ -126,6 +127,11 @@ export function useKaraoke() {
     else void session.start();
   }, [session]);
 
+  const calibrate = useCallback(
+    (options: CalibrationOptions) => session.calibrate(options),
+    [session],
+  );
+
   const saveTake = useCallback(() => {
     const take = session.exportTake();
     if (!take) return;
@@ -164,6 +170,7 @@ export function useKaraoke() {
     selectSong,
     loadFiles,
     startStop,
+    calibrate,
     saveTake,
   };
 }

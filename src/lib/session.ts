@@ -1,4 +1,5 @@
 import { AudioEngine } from "@/lib/engine";
+import type { CalibrationOptions } from "@/lib/calibration";
 import { foldOctave, hzToMidi } from "@/lib/pitch";
 import {
   createNoteStats,
@@ -88,6 +89,11 @@ export class KaraokeSession {
 
   async decodeAudio(data: ArrayBuffer): Promise<AudioBuffer> {
     return this.engine.decodeAudio(data);
+  }
+
+  async calibrate(options: CalibrationOptions): Promise<number | null> {
+    if (this.playing) throw new Error("Cannot calibrate during playback");
+    return this.engine.calibrate(options);
   }
 
   async start(): Promise<void> {

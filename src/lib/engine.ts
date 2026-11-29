@@ -1,4 +1,8 @@
 import { detectPitch, midiToHz } from "@/lib/pitch";
+import {
+  calibrateMicDelay,
+  type CalibrationOptions,
+} from "@/lib/calibration";
 import { FFT } from "@/lib/theme";
 import type { InputMode, PitchResult, Song } from "@/lib/types";
 
@@ -68,6 +72,15 @@ export class AudioEngine {
       });
     }
     this.setInput(ctx.createMediaStreamSource(this.micStream));
+  }
+
+  /** Calibrate against the connected mic without creating another stream or context. */
+  async calibrate(options: CalibrationOptions): Promise<number | null> {
+    const ctx = this.ensureCtx();
+    await ctx.resume();
+    await this.useMic();
+    if (!this.inputNode) return null;
+    return calibrateMicDelay(ctx, this.inputNode, options);
   }
 
   setInput(node: AudioNode | null): void {
