@@ -37,6 +37,7 @@ export function SettingsControls({
       <span>{title}</span>
       <Select
         value={value}
+        items={options}
         onValueChange={(next) => {
           if (next) onChange(next);
         }}
@@ -69,7 +70,7 @@ export function SettingsControls({
       <span>{title}</span>
       <Slider
         aria-label={title}
-        className={stacked ? "w-full py-3" : "w-20"}
+        className={stacked ? "w-full py-3" : "data-horizontal:w-24"}
         value={[value]}
         min={min}
         max={max}

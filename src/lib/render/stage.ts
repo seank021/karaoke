@@ -195,7 +195,8 @@ function drawGauge(g: CanvasRenderingContext2D, rect: Rect, rs: RenderState, com
     g.fillStyle = diffColor(live.diff, rs.settings.tol);
     roundRect(g, x + 4, yy - 4, Math.max(0, w - 8), 8, 4); g.fill();
     g.font = `600 ${compact ? 10 : 12}px ${FONT}`;
-    g.fillText(`${live.diff > 0 ? "+" : ""}${Math.round(live.diff * 100)}¢`, x + w / 2, Math.min(y + h - 3, y + h + 16));
+    // Desktop: below the gauge (like the original); compact has no LOW label, so it sits inside.
+    g.fillText(`${live.diff > 0 ? "+" : ""}${Math.round(live.diff * 100)}¢`, x + w / 2, compact ? y + h - 3 : y + h + 16);
   } else if (!compact && live?.midi != null) {
     g.font = `600 12px ${FONT}`; g.fillStyle = COLORS.text;
     g.fillText(midiName(live.midi), x + w / 2, y + h - 3);
@@ -223,8 +224,12 @@ function drawHud(g: CanvasRenderingContext2D, size: CanvasSize, lane: Rect, rs: 
   }
   g.fillStyle = COLORS.text; g.font = `700 18px ${FONT}`; g.fillText(rs.song.title, lane.x, 34);
   const titleWidth = g.measureText(rs.song.title).width;
-  g.fillStyle = COLORS.dim; g.font = `14px ${FONT}`; g.fillText(rs.song.artist, lane.x + titleWidth + 10, 34);
   const barX = lane.x + lane.w - 260;
+  g.fillStyle = COLORS.dim; g.font = `14px ${FONT}`;
+  // Only show the artist when it fits between the title and the progress bar.
+  if (lane.x + titleWidth + 10 + g.measureText(rs.song.artist).width < barX - 12) {
+    g.fillText(rs.song.artist, lane.x + titleWidth + 10, 34);
+  }
   g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(barX, 26, 120, 4);
   g.fillStyle = COLORS.accent; g.fillRect(barX, 26, 120 * progress, 4);
   if (rs.noteStats.length > 0) {

@@ -9,7 +9,7 @@ export function HintBanner({ variant }: HintBannerProps) {
   const [visible, setVisible] = useState(true);
   if (!visible) return null;
   return (
-    <div className="flex items-start gap-2 text-xs text-muted-foreground">
+    <div className="flex items-start gap-2 px-4 py-1 text-xs text-muted-foreground">
       <p className="min-w-0 flex-1">{t("hint", variant)}</p>
       <Button
         variant="ghost"

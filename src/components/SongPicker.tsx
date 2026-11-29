@@ -28,6 +28,7 @@ export function SongPicker({
     <div className="flex min-w-0 items-center gap-2">
       <Select
         value={songId ?? ""}
+        items={songs.map((song) => ({ value: song.id, label: song.label }))}
         onValueChange={(value) => {
           if (value) onSongChange(value);
         }}
