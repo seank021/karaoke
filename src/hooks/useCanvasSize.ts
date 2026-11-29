@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { COMPACT_MAX_WIDTH } from "@/lib/theme";
-import type { CanvasSize } from "@/lib/types";
+import type { CanvasSize } from "@/core/types";
 
 /**
  * Keeps a canvas sized to its element (device-pixel aware) and exposes the current CanvasSize

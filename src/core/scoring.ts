@@ -7,7 +7,7 @@ import type {
   ResultSummary,
   Settings,
   Song,
-} from "@/lib/types";
+} from "@/core/types";
 
 /** Note active at time t, or null. `notes` must be sorted by t0. */
 export function noteAt(notes: Note[], t: number): Note | null {

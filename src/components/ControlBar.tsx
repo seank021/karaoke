@@ -12,11 +12,11 @@ import { SongPicker } from "@/components/SongPicker";
 import { SettingsControls } from "@/components/SettingsControls";
 import { CalibrateDialog } from "@/components/CalibrateDialog";
 import { MicTestDialog } from "@/components/MicTestDialog";
-import type { MicTestOptions } from "@/lib/engine";
+import type { MicTestOptions } from "@/core/engine";
 import { t, variantFor } from "@/lib/copy";
-import type { CalibrationOptions } from "@/lib/calibration";
+import type { CalibrationOptions } from "@/core/calibration";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
-import type { Settings } from "@/lib/types";
+import type { Settings } from "@/core/types";
 export interface ControlBarProps {
   songs: { id: string; label: string }[];
   songId: string | null;

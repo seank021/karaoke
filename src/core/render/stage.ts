@@ -1,6 +1,6 @@
 import { COLORS, FONT, LOOK_AHEAD, LOOK_BACK } from "@/lib/theme";
-import type { CanvasSize, Detection, Note, RenderState } from "@/lib/types";
-import { midiName } from "@/lib/pitch";
+import type { CanvasSize, Detection, Note, RenderState } from "@/core/types";
+import { midiName } from "@/core/pitch";
 import { diffColor, roundRect } from "./common";
 
 type Rect = { x: number; y: number; w: number; h: number };

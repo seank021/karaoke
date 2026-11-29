@@ -1,4 +1,4 @@
-import type { PitchResult } from "@/lib/types";
+import type { PitchResult } from "@/core/types";
 
 export interface PitchOptions {
   minFreq?: number;

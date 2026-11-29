@@ -10,8 +10,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { t, type Variant } from "@/lib/copy";
-import type { MicTestOptions } from "@/lib/engine";
-import { hzToMidi, midiName } from "@/lib/pitch";
+import type { MicTestOptions } from "@/core/engine";
+import { hzToMidi, midiName } from "@/core/pitch";
 
 const BAR_COUNT = 40;
 const RECORD_SECONDS = 4;

@@ -2,8 +2,8 @@
 
 import { useCallback, useRef } from "react";
 import { useCanvasSize } from "@/hooks/useCanvasSize";
-import { drawOverview } from "@/lib/render/overview";
-import type { KaraokeSession } from "@/lib/session";
+import { drawOverview } from "@/core/render/overview";
+import type { KaraokeSession } from "@/core/session";
 
 /** Whole-song pitch graph shown inside the results dialog. */
 export function OverviewCanvas({ session }: { session: KaraokeSession }) {

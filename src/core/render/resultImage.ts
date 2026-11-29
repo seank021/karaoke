@@ -1,7 +1,7 @@
-import { drawOverview } from "@/lib/render/overview";
+import { drawOverview } from "@/core/render/overview";
 import { COLORS, FONT } from "@/lib/theme";
 import { formatSummary, t } from "@/lib/copy";
-import type { Detection, ResultData, Settings, Song } from "@/lib/types";
+import type { Detection, ResultData, Settings, Song } from "@/core/types";
 
 const W = 1200;
 const H = 720;

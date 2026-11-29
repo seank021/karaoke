@@ -1,7 +1,7 @@
-import { AudioEngine } from "@/lib/engine";
-import type { CalibrationOptions } from "@/lib/calibration";
-import type { MicTestOptions } from "@/lib/engine";
-import { foldOctave, hzToMidi, isVoiced } from "@/lib/pitch";
+import { AudioEngine } from "@/core/engine";
+import type { CalibrationOptions } from "@/core/calibration";
+import type { MicTestOptions } from "@/core/engine";
+import { foldOctave, hzToMidi, isVoiced } from "@/core/pitch";
 import {
   createNoteStats,
   nearestTarget,
@@ -10,7 +10,7 @@ import {
   recordFrame,
   scoreSoFar,
   summarize,
-} from "@/lib/scoring";
+} from "@/core/scoring";
 import { FFT } from "@/lib/theme";
 import {
   DEFAULT_SETTINGS,
@@ -20,7 +20,7 @@ import {
   type ResultData,
   type Settings,
   type SongEntry,
-} from "@/lib/types";
+} from "@/core/types";
 
 export interface SessionCallbacks {
   onFinish(result: ResultData): void;

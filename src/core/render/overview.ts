@@ -1,5 +1,5 @@
-import { diffColor } from "@/lib/render/common";
-import type { CanvasSize, Detection, Settings, Song } from "@/lib/types";
+import { diffColor } from "@/core/render/common";
+import type { CanvasSize, Detection, Settings, Song } from "@/core/types";
 
 type OverviewData = { song: Song; trail: Detection[]; settings: Settings };
 

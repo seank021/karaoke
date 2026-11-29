@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useCanvasSize } from "@/hooks/useCanvasSize";
-import { drawStage } from "@/lib/render/stage";
-import type { KaraokeSession } from "@/lib/session";
+import { drawStage } from "@/core/render/stage";
+import type { KaraokeSession } from "@/core/session";
 
 /** The live stage: runs the session tick + draw once per animation frame. */
 export function StageCanvas({ session }: { session: KaraokeSession }) {

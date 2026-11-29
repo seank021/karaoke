@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { detectPitch, foldOctave, hzToMidi } from "@/lib/pitch";
+import { detectPitch, foldOctave, hzToMidi } from "@/core/pitch";
 
 describe("pitch", () => {
   it("detects a 220 Hz sine wave", () => {

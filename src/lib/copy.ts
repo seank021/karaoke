@@ -1,5 +1,5 @@
 import type { Breakpoint } from "@/hooks/useBreakpoint";
-import type { ResultSummary } from "@/lib/types";
+import type { ResultSummary } from "@/core/types";
 export type Variant = "long" | "short";
 export type CopyKey =
   | "hint"

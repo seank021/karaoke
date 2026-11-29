@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import type { Settings } from "@/lib/types";
+import type { Settings } from "@/core/types";
 import { t, type Variant } from "@/lib/copy";
 import { AudioLines, Timer } from "lucide-react";
 export interface SettingsControlsProps {

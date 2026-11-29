@@ -1,10 +1,10 @@
-import { detectPitch, isVoiced, midiToHz } from "@/lib/pitch";
+import { detectPitch, isVoiced, midiToHz } from "@/core/pitch";
 import {
   calibrateMicDelay,
   type CalibrationOptions,
-} from "@/lib/calibration";
+} from "@/core/calibration";
 import { FFT } from "@/lib/theme";
-import type { InputMode, PitchResult, Song } from "@/lib/types";
+import type { InputMode, PitchResult, Song } from "@/core/types";
 
 export interface MicTestOptions {
   signal?: AbortSignal;

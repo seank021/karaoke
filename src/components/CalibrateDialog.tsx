@@ -11,8 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { t, type Variant } from "@/lib/copy";
-import type { CalibrationMode, CalibrationOptions } from "@/lib/calibration";
-import type { Settings } from "@/lib/types";
+import type { CalibrationMode, CalibrationOptions } from "@/core/calibration";
+import type { Settings } from "@/core/types";
 
 const BAR_COUNT = 40;
 const QUIET_AFTER_MS = 3000;

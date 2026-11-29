@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { formatSummary, t, variantFor } from "@/lib/copy";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { COLORS } from "@/lib/theme";
-import type { ResultData } from "@/lib/types";
+import type { ResultData } from "@/core/types";
 export interface ResultsDialogProps {
   open: boolean;
   result: ResultData | null;

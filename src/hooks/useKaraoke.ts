@@ -1,18 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { KaraokeSession } from "@/lib/session";
-import { renderResultImage } from "@/lib/render/resultImage";
-import type { MicTestOptions } from "@/lib/engine";
-import type { CalibrationOptions } from "@/lib/calibration";
-import { decodeSongText, parseUltraStar } from "@/lib/ultrastar";
+import { KaraokeSession } from "@/core/session";
+import { renderResultImage } from "@/core/render/resultImage";
+import type { MicTestOptions } from "@/core/engine";
+import type { CalibrationOptions } from "@/core/calibration";
+import { decodeSongText, parseUltraStar } from "@/core/ultrastar";
 import {
   DEFAULT_SETTINGS,
   type ResultData,
   type Settings,
   type Song,
   type SongEntry,
-} from "@/lib/types";
+} from "@/core/types";
 
 const DEMO_SONG_URL = "/songs/demo-twinkle/twinkle.txt";
 const AUDIO_EXT = /\.(mp3|ogg|m4a|wav|opus|webm|flac)$/i;

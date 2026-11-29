@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { applySidecar, parseSidecar, parseUltraStar } from "@/lib/ultrastar";
+import { applySidecar, parseSidecar, parseUltraStar } from "@/core/ultrastar";
 
 describe("parseUltraStar", () => {
   it("parses and indexes the demo chart", () => {

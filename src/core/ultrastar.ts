@@ -1,4 +1,4 @@
-import type { Note, Part, Song } from "@/lib/types";
+import type { Note, Part, Song } from "@/core/types";
 
 export function decodeSongText(bytes: Uint8Array | ArrayBuffer): string {
   const utf8 = new TextDecoder("utf-8").decode(bytes);
