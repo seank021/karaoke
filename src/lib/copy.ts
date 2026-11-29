@@ -16,6 +16,35 @@ export type CopyKey =
   | "guide"
   | "backing"
   | "latency"
+  | "performanceGroup"
+  | "mixGroup"
+  | "calibrate"
+  | "testMic"
+  | "micTestTitle"
+  | "micTestBody"
+  | "micTestHearing"
+  | "micTestQuiet"
+  | "micTestRecord"
+  | "micTestRecording"
+  | "micTestPlaying"
+  | "micTestNote"
+  | "calibrationIntroTitle"
+  | "calibrationIntroBody"
+  | "calibrationIntroNote"
+  | "calibrationStart"
+  | "calibrationCancel"
+  | "calibrationListeningTitle"
+  | "calibrationStreak"
+  | "calibrationNoSound"
+  | "calibrationNoSoundClap"
+  | "calibrationResultTitle"
+  | "calibrationResultBody"
+  | "calibrationDone"
+  | "calibrationTryAgain"
+  | "calibrationClap"
+  | "calibrationClapBody"
+  | "calibrationFailedTitle"
+  | "calibrationFailedBody"
   | "songPicker"
   | "save"
   | "start"
@@ -25,6 +54,7 @@ export type CopyKey =
   | "tooHigh"
   | "tooLow"
   | "targetNote"
+  | "saveImage"
   | "singAgain"
   | "close"
   | "settings"
@@ -36,17 +66,88 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   },
   load: { long: "Load song files…", short: "Load files" },
   demoSinger: { long: "Demo singer (auto)", short: "Demo" },
-  difficultyEasy: { long: "Easy ±150¢", short: "Easy" },
-  difficultyNormal: { long: "Normal ±75¢", short: "Normal" },
-  difficultyHard: { long: "Hard ±35¢", short: "Hard" },
+  difficultyEasy: { long: "Easy", short: "Easy" },
+  difficultyNormal: { long: "Normal", short: "Normal" },
+  difficultyHard: { long: "Hard", short: "Hard" },
   input: { long: "Input", short: "Input" },
   microphone: { long: "Microphone", short: "Mic" },
   demo: { long: "Demo singer (auto)", short: "Demo" },
   difficulty: { long: "Difficulty", short: "Difficulty" },
   ignoreOctave: { long: "Ignore octave", short: "Ignore octave" },
-  guide: { long: "Guide", short: "Guide" },
-  backing: { long: "Backing", short: "Backing" },
+  guide: { long: "Pitch guide", short: "Pitch guide" },
+  backing: { long: "Backing track", short: "Backing track" },
   latency: { long: "Latency", short: "Latency" },
+  performanceGroup: { long: "Performance", short: "Performance" },
+  mixGroup: { long: "Mix", short: "Mix" },
+  calibrate: { long: "Calibrate", short: "Calibrate" },
+  testMic: { long: "Test mic", short: "Test mic" },
+  micTestTitle: { long: "Test your mic", short: "Test your mic" },
+  micTestBody: {
+    long: "Say something or sing a note. The bars should move and the note should appear.",
+    short: "Say something or sing a note. The bars should move and the note should appear.",
+  },
+  micTestHearing: { long: "We can hear you", short: "We can hear you" },
+  micTestQuiet: {
+    long: "Too quiet. Move closer to the mic or raise your input volume.",
+    short: "Too quiet. Move closer to the mic or raise your input volume.",
+  },
+  micTestRecord: { long: "Record 4 s & play back", short: "Record & play back" },
+  micTestRecording: { long: "Recording…", short: "Recording…" },
+  micTestPlaying: { long: "Playing back…", short: "Playing back…" },
+  micTestNote: { long: "Note", short: "Note" },
+  calibrationIntroTitle: {
+    long: "Calibrate mic delay",
+    short: "Calibrate mic delay",
+  },
+  calibrationIntroBody: {
+    long: "We'll play a few beeps and listen for them through your speakers. Stay quiet and keep the volume up.",
+    short: "We'll play a few beeps and listen for them through your speakers. Stay quiet and keep the volume up.",
+  },
+  calibrationIntroNote: {
+    long: "Headphones won't work for this. Use speakers, or clap along instead.",
+    short: "Headphones won't work for this. Use speakers, or clap along instead.",
+  },
+  calibrationStart: { long: "Start", short: "Start" },
+  calibrationCancel: { long: "Cancel", short: "Cancel" },
+  calibrationListeningTitle: {
+    long: "Listening for the beeps",
+    short: "Listening for the beeps",
+  },
+  calibrationStreak: {
+    long: "{N} of 4 in a row",
+    short: "{N} of 4 in a row",
+  },
+  calibrationNoSoundClap: {
+    long: "Sound not detected? Clap louder or move closer to the mic.",
+    short: "Sound not detected? Clap louder or move closer to the mic.",
+  },
+  calibrationNoSound: {
+    long: "Sound not detected? Turn the volume up.",
+    short: "Sound not detected? Turn the volume up.",
+  },
+  calibrationResultTitle: {
+    long: "Mic delay set to {N} ms",
+    short: "Mic delay set to {N} ms",
+  },
+  calibrationResultBody: {
+    long: "Scoring is now adjusted for your setup.",
+    short: "Scoring is now adjusted for your setup.",
+  },
+  calibrationDone: { long: "Done", short: "Done" },
+  calibrationTryAgain: { long: "Try again", short: "Try again" },
+  calibrationClap: { long: "Clap along instead", short: "Clap instead" },
+  calibrationClapBody: {
+    long: "Clap or say 'ha' on every beat. Keep going until 4 beats in a row are heard.",
+    short: "Clap or say 'ha' on every beat. Keep going until 4 beats in a row are heard.",
+  },
+  calibrationFailedTitle: {
+    long: "Couldn't hear the beeps",
+    short: "Couldn't hear the beeps",
+  },
+  calibrationFailedBody: {
+    long: "The beeps never reached the mic. Turn the speakers up and try again, or clap along instead.",
+    short: "The beeps never reached the mic. Turn the speakers up and try again, or clap along instead.",
+  },
   songPicker: { long: "Choose a song", short: "Choose a song" },
   save: { long: "Save take", short: "Save" },
   start: { long: "Start", short: "Start" },
@@ -56,6 +157,7 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   tooHigh: { long: "Too high", short: "High" },
   tooLow: { long: "Too low", short: "Low" },
   targetNote: { long: "Target note", short: "Target" },
+  saveImage: { long: "Save image", short: "Save image" },
   singAgain: { long: "Sing again", short: "Sing again" },
   close: { long: "Close", short: "Close" },
   settings: { long: "Settings", short: "Settings" },

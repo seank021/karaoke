@@ -7,10 +7,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Settings2 } from "lucide-react";
+import { AudioLines, Mic, Settings2, Timer } from "lucide-react";
 import { SongPicker } from "@/components/SongPicker";
 import { SettingsControls } from "@/components/SettingsControls";
+import { CalibrateDialog } from "@/components/CalibrateDialog";
+import { MicTestDialog } from "@/components/MicTestDialog";
+import type { MicTestOptions } from "@/lib/engine";
 import { t, variantFor } from "@/lib/copy";
+import type { CalibrationOptions } from "@/lib/calibration";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import type { Settings } from "@/lib/types";
 export interface ControlBarProps {
@@ -24,11 +28,16 @@ export interface ControlBarProps {
   onSave(): void;
   onSongChange(id: string): void;
   onLoadFiles(files: File[]): void;
+  onCalibrate(options: CalibrationOptions): Promise<number | null>;
+  onTestMic(options: MicTestOptions): Promise<void>;
+  onRecordMic(seconds: number, signal?: AbortSignal): Promise<Blob>;
 }
 export function ControlBar(props: ControlBarProps) {
   const bp = useBreakpoint();
   const variant = variantFor(bp);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [calibrationOpen, setCalibrationOpen] = useState(false);
+  const [micTestOpen, setMicTestOpen] = useState(false);
   const start = (
     <Button className="h-11 min-w-24 sm:h-10" onClick={props.onStartStop}>
       {props.playing ? `■ ${t("stop", variant)}` : `▶ ${t("start", variant)}`}
@@ -53,30 +62,83 @@ export function ControlBar(props: ControlBarProps) {
       variant={variant}
     />
   );
+  const desktopPicker = (
+    <SongPicker
+      songs={props.songs}
+      songId={props.songId}
+      onSongChange={props.onSongChange}
+      onLoadFiles={props.onLoadFiles}
+      variant={variant}
+      layout="toolbar"
+    />
+  );
   const settings = (
     <SettingsControls
       settings={props.settings}
       onSettingsChange={props.onSettingsChange}
       variant={variant}
       layout="stacked"
+      playing={props.playing}
+      onCalibrate={() => setCalibrationOpen(true)}
+      onTestMic={() => setMicTestOpen(true)}
     />
   );
   return (
     <>
       {bp === "desktop" ? (
-        <header className="flex flex-wrap items-center gap-3 border-b bg-card px-4 py-2">
-          <div className="shrink-0 text-base font-bold">🎤 Perfect Score</div>
-          {picker}
+        <header>
+          <div className="flex h-14 items-center gap-6 border-b bg-card px-6">
+            <div className="flex shrink-0 items-center gap-2.5">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Mic className="size-4" />
+              </div>
+              <span className="text-[15px] font-semibold tracking-tight">
+                Perfect Score
+              </span>
+            </div>
+            <div className="min-w-0 max-w-xl flex-1">{desktopPicker}</div>
+            <div className="ml-auto flex items-center gap-2">
+              {props.settings.inputMode === "mic" && (
+                <Button
+                  variant="ghost"
+                  className="h-10 px-3 text-muted-foreground"
+                  disabled={props.playing}
+                  onClick={() => setMicTestOpen(true)}
+                >
+                  <AudioLines className="size-4" />
+                  {t("testMic", variant)}
+                </Button>
+              )}
+              {props.settings.inputMode === "mic" && (
+                <Button
+                  variant="ghost"
+                  className="h-10 px-3 text-muted-foreground"
+                  disabled={props.playing}
+                  onClick={() => setCalibrationOpen(true)}
+                >
+                  <Timer className="size-4" />
+                  {t("calibrate", variant)}
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                className="h-10 px-4"
+                disabled={!props.canSave}
+                onClick={props.onSave}
+              >
+                {t("save", variant)}
+              </Button>
+            </div>
+          </div>
           <SettingsControls
             settings={props.settings}
             onSettingsChange={props.onSettingsChange}
             variant={variant}
-            layout="inline"
+            layout="toolbar"
+            playing={props.playing}
+            onCalibrate={() => setCalibrationOpen(true)}
+            onTestMic={() => setMicTestOpen(true)}
           />
-          <div className="ml-auto flex gap-2">
-            {start}
-            {save}
-          </div>
         </header>
       ) : bp === "tablet" ? (
         <header className="flex flex-wrap items-center gap-3 border-b bg-card px-4 py-2">
@@ -133,6 +195,20 @@ export function ControlBar(props: ControlBarProps) {
           </SheetContent>
         </Sheet>
       )}
+      <MicTestDialog
+        open={micTestOpen}
+        variant={variant}
+        onOpenChange={setMicTestOpen}
+        onTestMic={props.onTestMic}
+        onRecordMic={props.onRecordMic}
+      />
+      <CalibrateDialog
+        open={calibrationOpen}
+        variant={variant}
+        onOpenChange={setCalibrationOpen}
+        onCalibrate={props.onCalibrate}
+        onSettingsChange={props.onSettingsChange}
+      />
     </>
   );
 }

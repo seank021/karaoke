@@ -9,12 +9,14 @@ import { StageCanvas } from "@/components/StageCanvas";
 import { Button } from "@/components/ui/button";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { useKaraoke } from "@/hooks/useKaraoke";
-import { variantFor } from "@/lib/copy";
+import { t, variantFor } from "@/lib/copy";
+import { Play, Square } from "lucide-react";
 
 /** Top-level screen: control bar, stage, hint and results dialog. */
 export function KaraokeApp() {
   const k = useKaraoke();
-  const variant = variantFor(useBreakpoint());
+  const bp = useBreakpoint();
+  const variant = variantFor(bp);
   const [dragging, setDragging] = useState(false);
 
   return (
@@ -30,6 +32,9 @@ export function KaraokeApp() {
         onSave={k.saveTake}
         onSongChange={k.selectSong}
         onLoadFiles={k.loadFiles}
+        onCalibrate={k.calibrate}
+        onTestMic={k.testMic}
+        onRecordMic={k.recordMic}
       />
 
       <main
@@ -49,6 +54,30 @@ export function KaraokeApp() {
       >
         <div className="relative min-h-[280px] flex-1">
           <StageCanvas session={k.session} />
+          {bp === "desktop" && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center">
+              <div className="pointer-events-auto rounded-full border bg-card/80 p-2 shadow-sm backdrop-blur">
+                <Button
+                  size="icon"
+                  aria-label={k.playing ? t("stop", variant) : t("start", variant)}
+                  title={k.playing ? t("stop", variant) : t("start", variant)}
+                  disabled={!k.playing && !k.songId}
+                  className={`size-14 rounded-full ${
+                    k.playing
+                      ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
+                      : ""
+                  }`}
+                  onClick={k.startStop}
+                >
+                  {k.playing ? (
+                    <Square className="size-6 fill-current" />
+                  ) : (
+                    <Play className="size-6 fill-current" />
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
         <HintBanner variant={variant} />
         <p className="hidden px-4 pb-2 text-center text-xs text-muted-foreground max-sm:portrait:block">
@@ -60,6 +89,7 @@ export function KaraokeApp() {
         open={k.result != null}
         result={k.result}
         onAgain={k.startStop}
+        onSaveImage={k.saveImage}
         onClose={k.closeResult}
       >
         <OverviewCanvas session={k.session} />

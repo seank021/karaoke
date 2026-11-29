@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { KaraokeSession } from "@/lib/session";
+import { renderResultImage } from "@/lib/render/resultImage";
+import type { MicTestOptions } from "@/lib/engine";
+import type { CalibrationOptions } from "@/lib/calibration";
 import { decodeSongText, parseUltraStar } from "@/lib/ultrastar";
 import {
   DEFAULT_SETTINGS,
@@ -126,6 +129,20 @@ export function useKaraoke() {
     else void session.start();
   }, [session]);
 
+  const calibrate = useCallback(
+    (options: CalibrationOptions) => session.calibrate(options),
+    [session],
+  );
+
+  const testMic = useCallback(
+    (options: MicTestOptions) => session.testMic(options),
+    [session],
+  );
+  const recordMic = useCallback(
+    (seconds: number, signal?: AbortSignal) => session.recordMic(seconds, signal),
+    [session],
+  );
+
   const saveTake = useCallback(() => {
     const take = session.exportTake();
     if (!take) return;
@@ -136,6 +153,19 @@ export function useKaraoke() {
     a.click();
     URL.revokeObjectURL(url);
   }, [session]);
+
+  const saveImage = useCallback(async () => {
+    const rs = session.getRenderState();
+    if (!rs || !result) return;
+    const blob = await renderResultImage(rs, result);
+    const slug = rs.song.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `perfect-score-${slug || "take"}-${result.score.toFixed(1)}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [session, result]);
 
   // Space bar toggles start/stop (unless typing in a control).
   useEffect(() => {
@@ -164,6 +194,10 @@ export function useKaraoke() {
     selectSong,
     loadFiles,
     startStop,
+    calibrate,
+    testMic,
+    recordMic,
     saveTake,
+    saveImage,
   };
 }

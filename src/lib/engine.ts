@@ -1,16 +1,31 @@
-import { detectPitch, midiToHz } from "@/lib/pitch";
+import { detectPitch, isVoiced, midiToHz } from "@/lib/pitch";
+import {
+  calibrateMicDelay,
+  type CalibrationOptions,
+} from "@/lib/calibration";
 import { FFT } from "@/lib/theme";
 import type { InputMode, PitchResult, Song } from "@/lib/types";
+
+export interface MicTestOptions {
+  signal?: AbortSignal;
+  /** Called ~25x/s with the live input loudness (RMS) and detected pitch. */
+  onFrame(frame: { rms: number; freq: number | null; voiced: boolean }): void;
+}
 
 /** Web Audio wrapper: playback of backing + guide tone, mic / demo-singer input, pitch sampling. */
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
+  private hpf: BiquadFilterNode | null = null;
+  private _noiseFloor = 0.003;
+  private floorAt = 0;
+  private floorWarmUntil = 0;
   private buf = new Float32Array(FFT);
   private guideGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private inputNode: AudioNode | null = null;
   private micStream: MediaStream | null = null;
+  private micSource: MediaStreamAudioSourceNode | null = null;
   private autoNodes: AudioScheduledSourceNode[] = [];
   private scheduled: AudioScheduledSourceNode[] = [];
   private startAt = 0;
@@ -27,6 +42,10 @@ export class AudioEngine {
   get hasInput(): boolean {
     return this.inputNode != null;
   }
+  /** Running estimate of the steady background level (RMS) at the mic. */
+  get noiseFloor(): number {
+    return this._noiseFloor;
+  }
   get hasMic(): boolean {
     return this.micStream != null;
   }
@@ -37,6 +56,12 @@ export class AudioEngine {
     this.ctx = ctx;
     this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = FFT;
+    // Cut AC / fan / mains rumble below the singing range before pitch analysis.
+    this.hpf = ctx.createBiquadFilter();
+    this.hpf.type = "highpass";
+    this.hpf.frequency.value = 75;
+    this.hpf.Q.value = 0.707;
+    this.hpf.connect(this.analyser);
     this.guideGain = ctx.createGain();
     this.guideGain.gain.value = this.vols.guide;
     this.guideGain.connect(ctx.destination);
@@ -64,22 +89,112 @@ export class AudioEngine {
     }
     if (!this.micStream) {
       this.micStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
+        // AEC keeps the backing track out of the mic; it can duck the singer, so AGC is on
+        // to lift the voice back up. Pitch detection doesn't care about absolute level.
+        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true },
       });
     }
-    this.setInput(ctx.createMediaStreamSource(this.micStream));
+    // Reuse the live source so re-calls (dialogs, song stop) don't restart noise warm-up.
+    if (this.micSource && this.inputNode === this.micSource) return;
+    this.micSource ??= ctx.createMediaStreamSource(this.micStream);
+    this.setInput(this.micSource);
+  }
+
+  /** Stop and forget the mic stream (it is re-acquired with processing by useMic()). */
+  private releaseMic(): void {
+    if (this.inputNode && this.inputNode === this.micSource) this.setInput(null);
+    this.micStream?.getTracks().forEach((track) => track.stop());
+    this.micStream = null;
+    this.micSource = null;
+  }
+
+  /**
+   * Measure the mic delay. "loopback" uses a raw stream (no echo cancellation, which would
+   * erase the beeps) and listens to the app's own beeps through the speakers; "clap" listens
+   * to the normal processed mic while the user claps along.
+   */
+  async calibrate(options: CalibrationOptions): Promise<number | null> {
+    const ctx = this.ensureCtx();
+    await ctx.resume();
+    if (options.mode !== "loopback") {
+      await this.useMic();
+      if (!this.inputNode) return null;
+      return calibrateMicDelay(ctx, this.inputNode, options);
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("this browser has no microphone access (needs https or localhost)");
+    }
+    // Chrome can share one device's processing across streams, so start from a clean slate.
+    this.releaseMic();
+    const raw = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    try {
+      return await calibrateMicDelay(ctx, ctx.createMediaStreamSource(raw), options);
+    } finally {
+      raw.getTracks().forEach((track) => track.stop());
+      await this.useMic().catch(() => {});
+    }
+  }
+
+  /** Stream live level + pitch from the mic until the signal aborts. */
+  async testMic({ signal, onFrame }: MicTestOptions): Promise<void> {
+    const ctx = this.ensureCtx();
+    await ctx.resume();
+    await this.useMic();
+    await new Promise<void>((resolve) => {
+      const timer = setInterval(() => {
+        const r = this.readPitch();
+        if (r) onFrame({ rms: r.rms, freq: r.freq, voiced: isVoiced(r, this._noiseFloor) });
+      }, 40);
+      const done = () => {
+        clearInterval(timer);
+        resolve();
+      };
+      if (signal?.aborted) done();
+      else signal?.addEventListener("abort", done, { once: true });
+    });
+  }
+
+  /** Record the mic (with the same processing as singing) for a few seconds. */
+  async recordMic(seconds: number, signal?: AbortSignal): Promise<Blob> {
+    await this.useMic();
+    const stream = this.micStream;
+    if (!stream) throw new Error("microphone not available");
+    return new Promise<Blob>((resolve, reject) => {
+      const recorder = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      recorder.onerror = () => reject(new Error("recording failed"));
+      recorder.onstop = () => {
+        clearTimeout(timer);
+        if (signal?.aborted) reject(new DOMException("Recording cancelled", "AbortError"));
+        else resolve(new Blob(chunks, { type: recorder.mimeType }));
+      };
+      const timer = setTimeout(() => recorder.state !== "inactive" && recorder.stop(), seconds * 1000);
+      signal?.addEventListener(
+        "abort",
+        () => recorder.state !== "inactive" && recorder.stop(),
+        { once: true },
+      );
+      recorder.start();
+    });
   }
 
   setInput(node: AudioNode | null): void {
-    if (this.inputNode && this.analyser) {
+    if (this.inputNode && this.hpf) {
       try {
-        this.inputNode.disconnect(this.analyser);
+        this.inputNode.disconnect(this.hpf);
       } catch {
         /* already disconnected */
       }
     }
     this.inputNode = node;
-    if (node && this.analyser) node.connect(this.analyser);
+    if (node && this.hpf) {
+      node.connect(this.hpf);
+      // Treat the first moments of a new input as ambient noise so the floor locks on fast.
+      this.floorWarmUntil = performance.now() + 1200;
+    }
   }
 
   /** Synthetic singer: follows the chart one octave down with scoops, vibrato and wrong notes. */
@@ -197,6 +312,23 @@ export class AudioEngine {
   readPitch(): PitchResult | null {
     if (!this.analyser || !this.inputNode || !this.ctx) return null;
     this.analyser.getFloatTimeDomainData(this.buf as Float32Array<ArrayBuffer>);
-    return detectPitch(this.buf, this.ctx.sampleRate);
+    const r = detectPitch(this.buf, this.ctx.sampleRate);
+    this.trackNoiseFloor(r.rms);
+    return r;
+  }
+
+  /**
+   * Minimum-statistics noise tracker: drops fast to quieter levels, creeps up slowly
+   * (~5%/s) so a sustained note isn't mistaken for background. Warms up quickly on connect.
+   */
+  private trackNoiseFloor(rms: number): void {
+    const now = performance.now();
+    const dt = Math.min(0.2, (now - (this.floorAt || now)) / 1000);
+    this.floorAt = now;
+    let f = this._noiseFloor;
+    if (now < this.floorWarmUntil) f = f * 0.7 + rms * 0.3;
+    else if (rms < f) f = f * 0.9 + rms * 0.1;
+    else f *= 1 + 0.05 * dt;
+    this._noiseFloor = Math.min(0.05, f);
   }
 }

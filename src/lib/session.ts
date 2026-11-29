@@ -1,5 +1,7 @@
 import { AudioEngine } from "@/lib/engine";
-import { foldOctave, hzToMidi } from "@/lib/pitch";
+import type { CalibrationOptions } from "@/lib/calibration";
+import type { MicTestOptions } from "@/lib/engine";
+import { foldOctave, hzToMidi, isVoiced } from "@/lib/pitch";
 import {
   createNoteStats,
   nearestTarget,
@@ -90,6 +92,20 @@ export class KaraokeSession {
     return this.engine.decodeAudio(data);
   }
 
+  async calibrate(options: CalibrationOptions): Promise<number | null> {
+    if (this.playing) throw new Error("Cannot calibrate during playback");
+    return this.engine.calibrate(options);
+  }
+
+  async testMic(options: MicTestOptions): Promise<void> {
+    if (this.playing) throw new Error("Cannot test the mic during playback");
+    return this.engine.testMic(options);
+  }
+
+  recordMic(seconds: number, signal?: AbortSignal): Promise<Blob> {
+    return this.engine.recordMic(seconds, signal);
+  }
+
   async start(): Promise<void> {
     const entry = this.entry;
     if (!entry) return;
@@ -147,7 +163,7 @@ export class KaraokeSession {
     if (!r) {
       rs.live = null;
     } else {
-      const voiced = r.freq != null && r.clarity > 0.8 && r.rms > 0.008;
+      const voiced = isVoiced(r, this.engine.noiseFloor);
       let midi: number | null = null;
       if (voiced && r.freq != null) {
         this.smooth.push(hzToMidi(r.freq));
