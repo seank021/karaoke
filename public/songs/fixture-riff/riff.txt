@@ -1,0 +1,31 @@
+#TITLE:Four Note Runner
+#ARTIST:Sample Riff
+#LANGUAGE:English
+#BPM:120
+#GAP:0
+P1
+: 0 2 0 da
+: 3 2 4 da
+: 6 2 7 da
+: 9 2 4 da
+- 14
+: 16 1 0 da
+: 18 3 4 da
+: 22 1 7 da
+: 24 3 4 da
+- 30
+: 32 2 2 da
+: 34 2 5 da
+: 38 2 9 da
+: 40 2 5 da
+- 46
+: 48 1 2 da
+: 50 3 5 da
+: 54 1 9 da
+: 56 3 5 da
+- 62
+: 64 2 0 da
+: 66 2 4 da
+: 70 2 7 da
+: 72 2 4 da
+E

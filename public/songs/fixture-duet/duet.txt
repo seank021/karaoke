@@ -1,0 +1,46 @@
+#TITLE:Evening Light
+#ARTIST:Sample Duet
+#LANGUAGE:English
+#BPM:120
+#GAP:0
+#P1:Lead
+#P2:Harmony
+P1
+: 0 8 0 When
+: 8 8 2 eve-
+: 16 8 4 -ning
+: 24 8 5 lights
+- 36
+: 40 8 7 start
+: 48 8 5 to
+: 56 8 4 glow
+- 68
+: 72 8 2 We
+: 80 8 4 sing
+: 88 8 5 to-
+: 96 8 7 -ge-
+: 104 12 5 -ther
+- 124
+: 128 8 4 through
+: 136 8 2 the
+: 144 8 0 night
+P2
+: 0 8 -5 Soft
+: 8 8 -3 voices
+: 16 8 -1 rise
+: 24 8 0 around
+- 36
+: 40 8 2 us
+: 48 8 0 in
+: 56 8 -1 the
+- 68
+: 72 8 -3 moon-
+: 80 8 -1 -light
+: 88 8 0 We
+: 96 8 2 hold
+: 104 12 0 the
+- 124
+: 128 8 -1 melody
+: 136 8 -3 till
+: 144 8 -5 dawn
+E

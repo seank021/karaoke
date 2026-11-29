@@ -16,6 +16,14 @@ export interface Note {
   free: boolean;
   weight: number;
   idx: number;
+  part: number;
+}
+
+export interface Part {
+  id: string;
+  name: string;
+  lines: Note[][];
+  notes: Note[];
 }
 
 export interface Song {
@@ -26,9 +34,15 @@ export interface Song {
   gap: number;
   beatSec: number;
   audioFile: string | null;
+  parts: Part[];
   lines: Note[][];
   notes: Note[];
   duration: number;
+  pitchContour?: { t: number; midi: number | null }[];
+  annotations?: {
+    chunks?: { id: string; label: string; t0: number; t1: number }[];
+    riffs?: { id: string; label: string; t0: number; t1: number; chunkIds?: string[] }[];
+  };
 }
 
 /** A song plus its decoded backing track (null = guide tone only). */

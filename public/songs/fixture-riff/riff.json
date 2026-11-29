@@ -1,0 +1,53 @@
+{
+  "annotations": {
+    "chunks": [
+      {
+        "id": "phrase-1",
+        "label": "Opening phrase",
+        "t0": 0,
+        "t1": 3.75
+      },
+      {
+        "id": "phrase-2",
+        "label": "Variation",
+        "t0": 4,
+        "t1": 7.5
+      },
+      {
+        "id": "phrase-3",
+        "label": "Closing phrase",
+        "t0": 8,
+        "t1": 9.25
+      }
+    ],
+    "riffs": [
+      {
+        "id": "riff-a",
+        "label": "Four-note riff",
+        "t0": 0,
+        "t1": 3.75,
+        "chunkIds": [
+          "phrase-1"
+        ]
+      },
+      {
+        "id": "riff-b",
+        "label": "Rhythmic variation",
+        "t0": 4,
+        "t1": 7.5,
+        "chunkIds": [
+          "phrase-2"
+        ]
+      },
+      {
+        "id": "riff-c",
+        "label": "Final return",
+        "t0": 8,
+        "t1": 9.25,
+        "chunkIds": [
+          "phrase-3"
+        ]
+      }
+    ]
+  }
+}
