@@ -153,7 +153,7 @@ export class KaraokeSession {
     if (!r) {
       rs.live = null;
     } else {
-      const voiced = r.freq != null && r.clarity > 0.8 && r.rms > 0.008;
+      const voiced = r.freq != null && r.clarity > 0.8 && r.rms > 0.003;
       let midi: number | null = null;
       if (voiced && r.freq != null) {
         this.smooth.push(hzToMidi(r.freq));

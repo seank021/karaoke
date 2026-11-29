@@ -68,7 +68,9 @@ export class AudioEngine {
     }
     if (!this.micStream) {
       this.micStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
+        // Echo cancellation ducks the singer while the backing track plays, which forces
+        // shouting; AGC lifts quiet voices. Pitch detection doesn't care about absolute level.
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
       });
     }
     this.setInput(ctx.createMediaStreamSource(this.micStream));
