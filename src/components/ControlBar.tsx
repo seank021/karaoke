@@ -7,7 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Mic, Settings2, Square, Timer } from "lucide-react";
+import { Mic, Settings2, Timer } from "lucide-react";
 import { SongPicker } from "@/components/SongPicker";
 import { SettingsControls } from "@/components/SettingsControls";
 import { CalibrateDialog } from "@/components/CalibrateDialog";
@@ -111,15 +111,6 @@ export function ControlBar(props: ControlBarProps) {
               >
                 {t("save", variant)}
               </Button>
-              {props.playing && (
-                <Button
-                  className="h-10 min-w-28 px-5 font-medium"
-                  onClick={props.onStartStop}
-                >
-                  <Square className="size-4 fill-current" />
-                  {t("stop", variant)}
-                </Button>
-              )}
             </div>
           </div>
           <SettingsControls
