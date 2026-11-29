@@ -24,15 +24,27 @@ What this repository contains right now is the **baseline**. Like the "perfect s
 
 ## 1. Quick start
 
-There is nothing to install: no build step and no npm packages, just plain HTML/JavaScript. Because of browser security rules, however, double-clicking `index.html` will **not** work. You need to serve the folder from a **local web server**:
+The app is a Next.js (TypeScript, Tailwind, shadcn/ui) project. It has no backend and needs no environment variables.
 
 ```bash
 git clone https://github.com/seank021/karaoke.git
 cd karaoke
-python3 -m http.server 5180
+npm install
+npm run dev
 ```
 
-Then open **http://localhost:5180** in a browser (Chrome recommended).
+Then open **http://localhost:3000** in a browser (Chrome recommended). `npm test` runs the unit tests.
+
+### Deploying (Vercel)
+
+Nothing needs configuring: Vercel detects Next.js automatically.
+
+```bash
+npx vercel          # preview deployment
+npx vercel --prod   # production deployment
+```
+
+Or import the GitHub repository in the Vercel dashboard; every push then gets its own preview URL. Vercel serves over https, which the microphone requires, so the deployed link works for classmates on any device.
 
 - **Sing with a microphone**: press `▶ Start` or the space bar, and allow microphone access. If the backing track and guide tone come out of your speakers, the mic picks them up too and detection gets confused, so **headphones are strongly recommended**.
 - **Try it without a microphone**: set **Input** at the top to **Demo singer (auto)** and press `▶ Start`. A synthetic singer sings for you. On purpose, it sings one octave low, scoops up into notes, adds vibrato, and gets some notes wrong, so it is a good way to see how the display reacts.
@@ -139,30 +151,40 @@ mic ──► Web Audio AnalyserNode ──► pitch detection (MPM) ──► o
 
 ```
 .
-├── index.html            # page skeleton (control panel, canvas, results overlay)
-├── style.css             # dark theme
-├── js/
-│   ├── app.js            # audio playback, real-time scoring, all canvas rendering
-│   ├── pitch.js          # pitch detection (MPM), Hz↔MIDI, octave folding
-│   └── ultrastar.js      # UltraStar .txt parser (+ automatic encoding detection)
-├── songs/demo-twinkle/   # chart for a public-domain demo song
-└── docs/images/          # README screenshots
+├── src/
+│   ├── app/                  # Next.js App Router (layout, page, global styles)
+│   ├── components/           # one React component per file (ControlBar, StageCanvas, ResultsDialog, ...)
+│   │   └── ui/               # shadcn/ui primitives
+│   ├── hooks/                # useKaraoke (state), useBreakpoint, useCanvasSize
+│   └── lib/
+│       ├── types.ts          # shared contracts (Song, Settings, RenderState, ...)
+│       ├── theme.ts          # colours and timing constants
+│       ├── copy.ts           # all UI text, with long and short (phone) variants
+│       ├── pitch.ts          # pitch detection (MPM), Hz↔MIDI, octave folding
+│       ├── ultrastar.ts      # UltraStar .txt parser (+ automatic encoding detection)
+│       ├── scoring.ts        # pure scoring rules
+│       ├── engine.ts         # Web Audio: backing track, guide tone, mic, demo singer
+│       ├── session.ts        # one run: engine + scoring, driven by tick() per frame
+│       └── render/           # canvas drawing (stage.ts, overview.ts), pure functions
+├── public/songs/             # charts and audio (demo-twinkle is public domain)
+├── legacy/                   # the original vanilla-JS version, kept for reference
+└── docs/images/              # README screenshots
 ```
 
-**Main flow of `js/app.js`**
+**Main flow**
 
-| Function | What it does |
+| Piece | What it does |
 |---|---|
-| `start()` / `stop()` | Starts and stops playback. Schedules the backing track (mp3) and the guide tone on the audio clock. |
-| `scheduleAutoSinger()` | Builds the demo singer (a synthetic singer that makes mistakes on purpose). |
-| `sense(t)` | Every frame: detects the mic pitch, compares it with the current note, records hits, and rates finished lines. |
-| `draw()` | Draws the lane (note bars, trace, arrow), the gauge, the score, and the lyrics. |
-| `showResults()` / `drawOverview()` | Draws the results screen and the whole-song pitch graph. |
-| `exportRecording()` | Saves the take as JSON. |
+| `useKaraoke` | Owns the `KaraokeSession`, the song list, settings and results. The UI components only receive props. |
+| `KaraokeSession.start()` / `stop()` | Starts and stops playback; schedules the backing track and guide tone on the audio clock. |
+| `KaraokeSession.tick()` | Every animation frame: detects the mic pitch, compares it with the current note, records hits, rates finished lines. |
+| `drawStage()` | Draws the lane (note bars, trace, arrow), gauge, score and lyrics. Switches to a compact layout under 640px wide. |
+| `drawOverview()` | Draws the whole-song pitch graph in the results dialog. |
+| `session.exportTake()` | Saves the take as JSON. |
 
-To add a new visualization, compute the feature you need in `sense()` and store it (in `S.trail`), then draw it in `draw()`. For example, loudness (`rms`) is already recorded on every frame.
+To add a new visualization, compute the feature you need in `KaraokeSession.tick()` and store it on the `Detection` (the `trail`), then draw it in `src/lib/render/stage.ts`. For example, loudness (`rms`) is already recorded on every frame.
 
-**Debugging**: in the browser console, `window.__karaoke.S` is the full app state and `window.__karaoke.settings` holds the settings.
+**Text on small screens**: every user-facing string lives in `src/lib/copy.ts` with a `long` and a `short` variant; phones get the short one.
 
 ---
 
