@@ -40,6 +40,8 @@ export type CopyKey =
   | "calibrationResultBody"
   | "calibrationDone"
   | "calibrationTryAgain"
+  | "calibrationClap"
+  | "calibrationClapBody"
   | "calibrationFailedTitle"
   | "calibrationFailedBody"
   | "songPicker"
@@ -97,26 +99,26 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
     short: "Calibrate mic delay",
   },
   calibrationIntroBody: {
-    long: "Clap or say 'ha' on every beat. Keep going until 4 beats in a row are heard.",
-    short: "Clap or say 'ha' on every beat. Keep going until 4 beats in a row are heard.",
+    long: "We'll play a few beeps and listen for them through your speakers. Stay quiet and keep the volume up.",
+    short: "We'll play a few beeps and listen for them through your speakers. Stay quiet and keep the volume up.",
   },
   calibrationIntroNote: {
-    long: "Use the same headphones or mic you'll sing with.",
-    short: "Use the same headphones or mic you'll sing with.",
+    long: "Headphones won't work for this. Use speakers, or clap along instead.",
+    short: "Headphones won't work for this. Use speakers, or clap along instead.",
   },
   calibrationStart: { long: "Start", short: "Start" },
   calibrationCancel: { long: "Cancel", short: "Cancel" },
   calibrationListeningTitle: {
-    long: "Follow this beat",
-    short: "Follow this beat",
+    long: "Listening for the beeps",
+    short: "Listening for the beeps",
   },
   calibrationStreak: {
     long: "{N} of 4 in a row",
     short: "{N} of 4 in a row",
   },
   calibrationNoSound: {
-    long: "We can't hear you yet. Clap louder or move closer to the mic.",
-    short: "We can't hear you yet. Clap louder or move closer to the mic.",
+    long: "We can't hear the beeps yet. Turn the speaker volume up.",
+    short: "We can't hear the beeps yet. Turn the speaker volume up.",
   },
   calibrationResultTitle: {
     long: "Mic delay set to {N} ms",
@@ -128,13 +130,18 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   },
   calibrationDone: { long: "Done", short: "Done" },
   calibrationTryAgain: { long: "Try again", short: "Try again" },
+  calibrationClap: { long: "Clap along instead", short: "Clap instead" },
+  calibrationClapBody: {
+    long: "Clap or say 'ha' on every beat. Keep going until 4 beats in a row are heard.",
+    short: "Clap or say 'ha' on every beat. Keep going until 4 beats in a row are heard.",
+  },
   calibrationFailedTitle: {
-    long: "Couldn't hear you clearly",
-    short: "Couldn't hear you clearly",
+    long: "Couldn't hear the beeps",
+    short: "Couldn't hear the beeps",
   },
   calibrationFailedBody: {
-    long: "We couldn't catch 4 beats in a row. Clap louder, stay on the beat, and try again.",
-    short: "We couldn't catch 4 beats in a row. Clap louder, stay on the beat, and try again.",
+    long: "The beeps never reached the mic. Turn the speakers up and try again, or clap along instead.",
+    short: "The beeps never reached the mic. Turn the speakers up and try again, or clap along instead.",
   },
   songPicker: { long: "Choose a song", short: "Choose a song" },
   save: { long: "Save take", short: "Save" },

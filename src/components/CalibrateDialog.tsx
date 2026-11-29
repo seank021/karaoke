@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { t, type Variant } from "@/lib/copy";
-import type { CalibrationOptions } from "@/lib/calibration";
+import type { CalibrationMode, CalibrationOptions } from "@/lib/calibration";
 import type { Settings } from "@/lib/types";
 
 const BAR_COUNT = 40;
@@ -40,6 +40,7 @@ export function CalibrateDialog({
   const [quiet, setQuiet] = useState(false);
   const loudAt = useRef(0);
   const [resultMs, setResultMs] = useState(0);
+  const [mode, setMode] = useState<CalibrationMode>("loopback");
   const active = useRef<AbortController | null>(null);
 
   const cancelActive = () => {
@@ -56,7 +57,8 @@ export function CalibrateDialog({
     onOpenChange(false);
   };
 
-  const start = async () => {
+  const start = async (nextMode: CalibrationMode = mode) => {
+    setMode(nextMode);
     cancelActive();
     const controller = new AbortController();
     active.current = controller;
@@ -68,6 +70,7 @@ export function CalibrateDialog({
 
     try {
       const result = await onCalibrate({
+        mode: nextMode,
         signal: controller.signal,
         onBeat: () => {
           setPulse(true);
@@ -105,7 +108,9 @@ export function CalibrateDialog({
     state === "intro"
       ? t("calibrationIntroTitle", variant)
       : state === "listening"
-        ? t("calibrationListeningTitle", variant)
+        ? mode === "clap"
+          ? "Follow this beat"
+          : t("calibrationListeningTitle", variant)
         : state === "result"
           ? t("calibrationResultTitle", variant).replace(
               "{N}",
@@ -138,7 +143,9 @@ export function CalibrateDialog({
           )}
           {state === "listening" && (
             <DialogDescription>
-              {t("calibrationIntroBody", variant)}
+              {mode === "clap"
+                ? t("calibrationClapBody", variant)
+                : t("calibrationIntroBody", variant)}
             </DialogDescription>
           )}
           {state === "result" && (
@@ -212,7 +219,10 @@ export function CalibrateDialog({
               <Button variant="ghost" onClick={close}>
                 {t("calibrationCancel", variant)}
               </Button>
-              <Button onClick={() => void start()}>
+              <Button variant="ghost" onClick={() => void start("clap")}>
+                {t("calibrationClap", variant)}
+              </Button>
+              <Button onClick={() => void start("loopback")}>
                 {t("calibrationStart", variant)}
               </Button>
             </>
@@ -234,6 +244,12 @@ export function CalibrateDialog({
             <>
               <Button variant="ghost" onClick={close}>
                 {t("calibrationCancel", variant)}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => void start(mode === "clap" ? "loopback" : "clap")}
+              >
+                {mode === "clap" ? "Use beeps instead" : t("calibrationClap", variant)}
               </Button>
               <Button onClick={() => void start()}>
                 {t("calibrationTryAgain", variant)}

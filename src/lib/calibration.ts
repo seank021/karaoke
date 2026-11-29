@@ -1,15 +1,24 @@
 const BEAT_INTERVAL = 0.8;
-const BEAT_DURATION = 0.01;
 const LOOKAHEAD = 2;
-const MATCH_EARLY = 0.15;
-const MATCH_LATE = 0.6;
 const REQUIRED_STREAK = 4;
-const MAX_SPREAD = 0.15;
 const TIMEOUT = 30;
 const REFRACTORY = 0.25;
 const LEVEL_INTERVAL = 40;
 
+/**
+ * "loopback": the app's own beeps are picked up by the mic through the speakers (raw,
+ * unprocessed stream), so the round-trip delay is measured with no user input.
+ * "clap": the user claps along to the beat on the normal mic.
+ */
+export type CalibrationMode = "loopback" | "clap";
+
+const MODES = {
+  loopback: { early: 0.02, late: 0.5, spread: 0.03, gain: 0.6, duration: 0.03, minRms: 0.015, margin: 6 },
+  clap: { early: 0.15, late: 0.6, spread: 0.15, gain: 0.25, duration: 0.01, minRms: 0.05, margin: 4 },
+} as const;
+
 export interface CalibrationOptions {
+  mode?: CalibrationMode;
   signal?: AbortSignal;
   /** Fired when each metronome beat sounds. */
   onBeat?(index: number): void;
@@ -35,8 +44,9 @@ function median(values: number[]): number {
 export async function calibrateMicDelay(
   context: AudioContext,
   input: AudioNode,
-  { signal, onBeat, onLevel, onStreak }: CalibrationOptions = {},
+  { mode = "clap", signal, onBeat, onLevel, onStreak }: CalibrationOptions = {},
 ): Promise<number | null> {
+  const cfg = MODES[mode];
   const analyser = context.createAnalyser();
   analyser.fftSize = 512;
   analyser.smoothingTimeConstant = 0;
@@ -53,7 +63,8 @@ export async function calibrateMicDelay(
       let scheduled = 0;
       let evaluated = 0;
       let delays: number[] = [];
-      let noiseFloor = 0.01;
+      let noiseFloor = 0.005;
+      let lastTick = context.currentTime;
       let lastOnset = -Infinity;
       let lastLevelAt = 0;
       let settled = false;
@@ -89,12 +100,12 @@ export async function calibrateMicDelay(
         const gain = context.createGain();
         oscillator.frequency.setValueAtTime(1000, at);
         gain.gain.setValueAtTime(0, at);
-        gain.gain.linearRampToValueAtTime(0.25, at + 0.001);
-        gain.gain.setValueAtTime(0.25, at + 0.008);
-        gain.gain.linearRampToValueAtTime(0, at + BEAT_DURATION);
+        gain.gain.linearRampToValueAtTime(cfg.gain, at + 0.001);
+        gain.gain.setValueAtTime(cfg.gain, at + cfg.duration - 0.002);
+        gain.gain.linearRampToValueAtTime(0, at + cfg.duration);
         oscillator.connect(gain).connect(context.destination);
         oscillator.start(at);
-        oscillator.stop(at + BEAT_DURATION);
+        oscillator.stop(at + cfg.duration);
         sources.push(oscillator);
         beatTimers.push(
           setTimeout(
@@ -114,14 +125,23 @@ export async function calibrateMicDelay(
         let sumSquares = 0;
         for (const sample of frame) sumSquares += sample * sample;
         const rms = Math.sqrt(sumSquares / frame.length);
-        const threshold = Math.max(0.05, 4 * noiseFloor);
-        const frameTime = now - frame.length / context.sampleRate / 2;
+        // Steady background (fans, AGC-lifted hiss) tracks into the floor: fast down, slow up.
+        const dt = Math.min(0.2, now - lastTick);
+        lastTick = now;
+        if (rms < noiseFloor) noiseFloor = noiseFloor * 0.9 + rms * 0.1;
+        else noiseFloor *= 1 + 0.05 * dt;
+        noiseFloor = Math.min(0.05, noiseFloor);
+        const threshold = Math.max(cfg.minRms, cfg.margin * noiseFloor);
+        let frameTime = now - frame.length / context.sampleRate / 2;
 
         if (rms > threshold && frameTime - lastOnset >= REFRACTORY) {
+          if (mode === "loopback") {
+            // Locate the first loud sample so the onset is timed to a sample, not a poll.
+            const first = frame.findIndex((sample) => Math.abs(sample) > threshold);
+            if (first >= 0) frameTime = now - (frame.length - first) / context.sampleRate;
+          }
           onsets.push(frameTime);
           lastOnset = frameTime;
-        } else if (rms <= threshold) {
-          noiseFloor = noiseFloor * 0.95 + rms * 0.05;
         }
 
         if (performance.now() - lastLevelAt >= LEVEL_INTERVAL) {
@@ -130,10 +150,10 @@ export async function calibrateMicDelay(
         }
 
         // Judge every beat whose matching window has fully elapsed.
-        while (beatTime(evaluated) + MATCH_LATE <= now) {
+        while (beatTime(evaluated) + cfg.late <= now) {
           const at = beatTime(evaluated);
           const onset = onsets.find(
-            (c) => c >= at - MATCH_EARLY && c <= at + MATCH_LATE,
+            (c) => c >= at - cfg.early && c <= at + cfg.late,
           );
           if (onset === undefined) delays = [];
           else delays = [...delays, onset - at].slice(-REQUIRED_STREAK);
@@ -142,7 +162,7 @@ export async function calibrateMicDelay(
 
           if (delays.length === REQUIRED_STREAK) {
             const spread = Math.max(...delays) - Math.min(...delays);
-            if (spread <= MAX_SPREAD) {
+            if (spread <= cfg.spread) {
               finish(Math.min(0.4, Math.max(0.03, median(delays))));
               return;
             }

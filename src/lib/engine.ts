@@ -100,13 +100,41 @@ export class AudioEngine {
     this.setInput(this.micSource);
   }
 
-  /** Calibrate against the connected mic without creating another stream or context. */
+  /** Stop and forget the mic stream (it is re-acquired with processing by useMic()). */
+  private releaseMic(): void {
+    if (this.inputNode && this.inputNode === this.micSource) this.setInput(null);
+    this.micStream?.getTracks().forEach((track) => track.stop());
+    this.micStream = null;
+    this.micSource = null;
+  }
+
+  /**
+   * Measure the mic delay. "loopback" uses a raw stream (no echo cancellation, which would
+   * erase the beeps) and listens to the app's own beeps through the speakers; "clap" listens
+   * to the normal processed mic while the user claps along.
+   */
   async calibrate(options: CalibrationOptions): Promise<number | null> {
     const ctx = this.ensureCtx();
     await ctx.resume();
-    await this.useMic();
-    if (!this.inputNode) return null;
-    return calibrateMicDelay(ctx, this.inputNode, options);
+    if (options.mode !== "loopback") {
+      await this.useMic();
+      if (!this.inputNode) return null;
+      return calibrateMicDelay(ctx, this.inputNode, options);
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("this browser has no microphone access (needs https or localhost)");
+    }
+    // Chrome can share one device's processing across streams, so start from a clean slate.
+    this.releaseMic();
+    const raw = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    try {
+      return await calibrateMicDelay(ctx, ctx.createMediaStreamSource(raw), options);
+    } finally {
+      raw.getTracks().forEach((track) => track.stop());
+      await this.useMic().catch(() => {});
+    }
   }
 
   /** Stream live level + pitch from the mic until the signal aborts. */
