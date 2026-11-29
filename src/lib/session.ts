@@ -163,7 +163,7 @@ export class KaraokeSession {
     if (!r) {
       rs.live = null;
     } else {
-      const voiced = isVoiced(r);
+      const voiced = isVoiced(r, this.engine.noiseFloor);
       let midi: number | null = null;
       if (voiced && r.freq != null) {
         this.smooth.push(hzToMidi(r.freq));
