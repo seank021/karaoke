@@ -1,5 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
+import { ImageDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { formatSummary, t, variantFor } from "@/lib/copy";
@@ -10,6 +11,7 @@ export interface ResultsDialogProps {
   open: boolean;
   result: ResultData | null;
   onAgain(): void;
+  onSaveImage(): void;
   onClose(): void;
   children: ReactNode;
 }
@@ -17,6 +19,7 @@ export function ResultsDialog({
   open,
   result,
   onAgain,
+  onSaveImage,
   onClose,
   children,
 }: ResultsDialogProps) {
@@ -67,6 +70,14 @@ export function ResultsDialog({
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Button className="h-11 w-full sm:w-auto" onClick={onAgain}>
               {t("singAgain", variant)}
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 w-full sm:w-auto"
+              onClick={onSaveImage}
+            >
+              <ImageDown className="size-4" />
+              {t("saveImage", variant)}
             </Button>
             <Button
               variant="outline"

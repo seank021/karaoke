@@ -87,6 +87,7 @@ export function KaraokeApp() {
         open={k.result != null}
         result={k.result}
         onAgain={k.startStop}
+        onSaveImage={k.saveImage}
         onClose={k.closeResult}
       >
         <OverviewCanvas session={k.session} />

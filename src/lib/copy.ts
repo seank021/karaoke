@@ -42,6 +42,7 @@ export type CopyKey =
   | "tooHigh"
   | "tooLow"
   | "targetNote"
+  | "saveImage"
   | "singAgain"
   | "close"
   | "settings"
@@ -120,6 +121,7 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   tooHigh: { long: "Too high", short: "High" },
   tooLow: { long: "Too low", short: "Low" },
   targetNote: { long: "Target note", short: "Target" },
+  saveImage: { long: "Save image", short: "Save image" },
   singAgain: { long: "Sing again", short: "Sing again" },
   close: { long: "Close", short: "Close" },
   settings: { long: "Settings", short: "Settings" },

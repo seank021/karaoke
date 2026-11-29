@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { KaraokeSession } from "@/lib/session";
+import { renderResultImage } from "@/lib/render/resultImage";
 import type { CalibrationOptions } from "@/lib/calibration";
 import { decodeSongText, parseUltraStar } from "@/lib/ultrastar";
 import {
@@ -143,6 +144,19 @@ export function useKaraoke() {
     URL.revokeObjectURL(url);
   }, [session]);
 
+  const saveImage = useCallback(async () => {
+    const rs = session.getRenderState();
+    if (!rs || !result) return;
+    const blob = await renderResultImage(rs, result);
+    const slug = rs.song.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `perfect-score-${slug || "take"}-${result.score.toFixed(1)}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [session, result]);
+
   // Space bar toggles start/stop (unless typing in a control).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -172,5 +186,6 @@ export function useKaraoke() {
     startStop,
     calibrate,
     saveTake,
+    saveImage,
   };
 }
