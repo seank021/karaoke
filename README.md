@@ -12,6 +12,7 @@ The app has a home page with one card per **practice mode**. Each mode lives on 
 | `/baseline` | Pitch-trace karaoke screen described below | Working |
 | `/harmony` | Two-voice harmony practice | Placeholder stage built from the duet fixture |
 | `/riff` | Riff / chunk practice | Placeholder stage built from the riff fixture |
+| `/technique` | Vocal technique practice | Technique and song pickers, control/technique take toggle, reference contour and scored sing-along on the stage (GTSinger fixtures) |
 
 Design ideas inside a mode are switched with `?v=`, which takes a comma-separated list (for example `/harmony?v=a,b`). The mode reads the list with `useVariants()` from `src/modes/variants.ts`.
 

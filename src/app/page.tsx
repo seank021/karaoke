@@ -19,6 +19,12 @@ const modes = [
     description: "Break a vocal performance into riffs and practiceable chunks.",
     tag: "Phrases",
   },
+  {
+    name: "Technique",
+    href: "/technique",
+    description: "Compare a natural take with a vibrato, falsetto or other technique take, then sing along.",
+    tag: "Vocal technique",
+  },
 ];
 
 export default function Home() {
@@ -29,7 +35,7 @@ export default function Home() {
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Choose your practice mode</h1>
         <p className="mt-4 text-lg text-muted-foreground">Build pitch accuracy, sing with a partner, or work through a tricky phrase.</p>
       </div>
-      <section aria-label="Practice modes" className="grid gap-4 md:grid-cols-3">
+      <section aria-label="Practice modes" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {modes.map((mode) => (
           <Link key={mode.name} href={mode.href} className="group rounded-xl border bg-card p-6 text-card-foreground shadow-sm transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
             <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">{mode.tag}</p>

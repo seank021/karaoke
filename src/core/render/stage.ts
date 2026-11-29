@@ -101,6 +101,8 @@ export function drawStage(g: CanvasRenderingContext2D, size: CanvasSize, rs: Ren
     drawNote(g, note, rs, X, Y, barH, t);
   }
 
+  drawContour(g, song.pitchContour, t - lookBack, t + lookAhead, X, Y);
+
   g.lineWidth = layout.traceWidth;
   g.lineCap = "round";
   let prev: { x: number; y: number; t: number } | null = null;
@@ -132,6 +134,24 @@ export function drawStage(g: CanvasRenderingContext2D, size: CanvasSize, rs: Ren
   drawHud(g, size, lane, rs);
   drawLyrics(g, size, song.lines, t, layout.lyricsTop);
   drawPopup(g, rs.popup, t, playX, lane.y + 36, compact);
+}
+
+/** Reference pitch line (sidecar F0 or chart-derived); gaps in the contour break the line. */
+function drawContour(g: CanvasRenderingContext2D, contour: RenderState["song"]["pitchContour"], from: number, to: number, X: (time: number) => number, Y: (midi: number) => number): void {
+  if (!contour?.length) return;
+  g.strokeStyle = "rgba(255,255,255,.55)";
+  g.lineWidth = 1.5;
+  g.lineJoin = "round";
+  g.beginPath();
+  let open = false;
+  for (const point of contour) {
+    if (point.t < from) continue;
+    if (point.t > to) break;
+    if (point.midi == null) { open = false; continue; }
+    if (open) g.lineTo(X(point.t), Y(point.midi)); else g.moveTo(X(point.t), Y(point.midi));
+    open = true;
+  }
+  g.stroke();
 }
 
 function drawNote(g: CanvasRenderingContext2D, note: Note, rs: RenderState, X: (time: number) => number, Y: (midi: number) => number, barH: number, t: number): void {
