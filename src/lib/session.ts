@@ -1,0 +1,218 @@
+import { AudioEngine } from "@/lib/engine";
+import { foldOctave, hzToMidi } from "@/lib/pitch";
+import {
+  createNoteStats,
+  nearestTarget,
+  noteAt,
+  rateFinishedLines,
+  recordFrame,
+  scoreSoFar,
+  summarize,
+} from "@/lib/scoring";
+import { FFT } from "@/lib/theme";
+import {
+  DEFAULT_SETTINGS,
+  type Detection,
+  type NoteStat,
+  type RenderState,
+  type ResultData,
+  type Settings,
+  type SongEntry,
+} from "@/lib/types";
+
+export interface SessionCallbacks {
+  onFinish(result: ResultData): void;
+  onPlayingChange(playing: boolean): void;
+  onError(message: string): void;
+}
+
+/** One karaoke run: owns the audio engine and the scoring state, driven by tick() per frame. */
+export class KaraokeSession {
+  readonly engine = new AudioEngine();
+  private settings: Settings = { ...DEFAULT_SETTINGS };
+  private entry: SongEntry | null = null;
+  private trail: Detection[] = [];
+  private noteStats: NoteStat[] = [];
+  private lineDone = new Set<number>();
+  private smooth: number[] = [];
+  private lastTarget = 64;
+  private rs: RenderState | null = null;
+
+  constructor(private cb: SessionCallbacks) {}
+
+  get playing(): boolean {
+    return this.engine.playing;
+  }
+  get song(): SongEntry | null {
+    return this.entry;
+  }
+  get hasTake(): boolean {
+    return this.trail.length > 0;
+  }
+
+  setSettings(patch: Partial<Settings>): void {
+    const prev = this.settings;
+    this.settings = { ...prev, ...patch };
+    if (patch.guideVol !== undefined || patch.musicVol !== undefined) {
+      this.engine.setVolumes(this.settings.guideVol, this.settings.musicVol);
+    }
+    if (this.rs) this.rs.settings = this.settings;
+    // Switching to mic while idle: connect it so the live tuner works.
+    if (patch.inputMode && patch.inputMode !== prev.inputMode && !this.playing) {
+      if (patch.inputMode === "mic") void this.engine.useMic().catch(() => {});
+      else this.engine.setInput(null);
+    }
+  }
+
+  loadSong(entry: SongEntry): void {
+    this.stop(false);
+    this.entry = entry;
+    const first = entry.song.notes[0];
+    this.engine.setIdleTime(first ? first.t0 - 2 : 0);
+    this.trail = [];
+    this.noteStats = [];
+    this.lineDone = new Set();
+    this.rs = {
+      song: entry.song,
+      t: this.engine.now(),
+      playing: false,
+      trail: this.trail,
+      noteStats: this.noteStats,
+      live: null,
+      popup: null,
+      view: { lo: 55, hi: 74 },
+      score: 0,
+      settings: this.settings,
+    };
+  }
+
+  async decodeAudio(data: ArrayBuffer): Promise<AudioBuffer> {
+    return this.engine.decodeAudio(data);
+  }
+
+  async start(): Promise<void> {
+    const entry = this.entry;
+    if (!entry) return;
+    this.engine.setVolumes(this.settings.guideVol, this.settings.musicVol);
+    if (this.settings.inputMode === "mic") {
+      try {
+        await this.engine.useMic();
+      } catch (e) {
+        this.cb.onError(`Microphone unavailable: ${e instanceof Error ? e.message : String(e)}`);
+        return;
+      }
+    }
+    this.trail = [];
+    this.smooth = [];
+    this.noteStats = createNoteStats(entry.song);
+    this.lineDone = new Set();
+    if (this.rs) {
+      this.rs.trail = this.trail;
+      this.rs.noteStats = this.noteStats;
+      this.rs.popup = null;
+      this.rs.score = 0;
+    }
+    await this.engine.startPlayback(entry.song, entry.audioBuffer, this.settings.inputMode);
+    this.cb.onPlayingChange(true);
+  }
+
+  stop(showResult = true): void {
+    const was = this.engine.playing;
+    this.engine.stopPlayback();
+    if (!was) return;
+    this.cb.onPlayingChange(false);
+    if (showResult && this.entry) {
+      this.cb.onFinish({
+        score: scoreSoFar(this.entry.song, this.noteStats),
+        summary: summarize(this.entry.song, this.noteStats, this.settings),
+      });
+    }
+    // Keep the live tuner running in mic mode.
+    if (this.settings.inputMode === "mic" && this.engine.hasMic) {
+      void this.engine.useMic().catch(() => {});
+    }
+  }
+
+  /** Call once per animation frame. Analyses the input and updates scoring + render state. */
+  tick(): void {
+    const entry = this.entry;
+    const rs = this.rs;
+    if (!entry || !rs) return;
+    const t = this.engine.now();
+    rs.t = t;
+    rs.playing = this.engine.playing;
+    rs.settings = this.settings;
+
+    const r = this.engine.readPitch();
+    if (!r) {
+      rs.live = null;
+    } else {
+      const voiced = r.freq != null && r.clarity > 0.8 && r.rms > 0.008;
+      let midi: number | null = null;
+      if (voiced && r.freq != null) {
+        this.smooth.push(hzToMidi(r.freq));
+        if (this.smooth.length > 3) this.smooth.shift();
+        midi = [...this.smooth].sort((a, b) => a - b)[this.smooth.length >> 1];
+      } else this.smooth = [];
+
+      // The analysed window is centred ~half a buffer in the past, plus device input latency.
+      const lag =
+        FFT / 2 / this.engine.sampleRate +
+        (this.settings.inputMode === "mic" ? this.settings.latency : 0);
+      const td = t - lag;
+      const notes = entry.song.notes;
+      const active = noteAt(notes, td);
+      const target =
+        active && !active.free ? active.midi : nearestTarget(notes, td, this.lastTarget);
+      this.lastTarget = target;
+      const folded = midi == null ? null : this.settings.fold ? foldOctave(midi, target) : midi;
+      const diff = folded == null ? null : folded - target;
+      const det: Detection = { t: td, midi, folded, target, diff, active: active?.idx ?? -1, rms: r.rms };
+      rs.live = det;
+
+      if (this.engine.playing) {
+        this.trail.push(det);
+        recordFrame(entry.song, this.noteStats, det, this.settings);
+        const popup = rateFinishedLines(entry.song, this.noteStats, this.lineDone, td, t);
+        if (popup) rs.popup = popup;
+        if (td > entry.song.duration + 1.2) this.stop(true);
+      }
+    }
+    rs.score = scoreSoFar(entry.song, this.noteStats, this.engine.playing ? t : Infinity);
+  }
+
+  getRenderState(): RenderState | null {
+    return this.rs;
+  }
+
+  /** JSON-serialisable record of the last take (legacy "Save take"). */
+  exportTake(): { filename: string; data: object } | null {
+    const entry = this.entry;
+    if (!entry || !this.trail.length) return null;
+    const { song } = entry;
+    const data = {
+      song: { title: song.title, artist: song.artist, bpm: song.bpm, gap: song.gap },
+      settings: { ...this.settings },
+      score: scoreSoFar(song, this.noteStats),
+      notes: song.notes.map((n, i) => ({
+        t0: n.t0,
+        t1: n.t1,
+        midi: n.midi,
+        text: n.text,
+        type: n.type,
+        hits: this.noteStats[i]?.hits,
+        frames: this.noteStats[i]?.frames,
+      })),
+      trail: this.trail.map((d) => ({
+        t: +d.t.toFixed(3),
+        midi: d.midi && +d.midi.toFixed(3),
+        rms: +d.rms.toFixed(4),
+        note: d.active,
+      })),
+    };
+    return {
+      filename: `${song.title.replace(/[^\w가-힣-]+/g, "_")}-${Date.now()}.json`,
+      data,
+    };
+  }
+}
