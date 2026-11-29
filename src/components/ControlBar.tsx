@@ -7,7 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Mic, Play, Settings2, Square } from "lucide-react";
+import { Mic, Settings2, Square, Timer } from "lucide-react";
 import { SongPicker } from "@/components/SongPicker";
 import { SettingsControls } from "@/components/SettingsControls";
 import { CalibrateDialog } from "@/components/CalibrateDialog";
@@ -92,6 +92,17 @@ export function ControlBar(props: ControlBarProps) {
             </div>
             <div className="min-w-0 max-w-xl flex-1">{desktopPicker}</div>
             <div className="ml-auto flex items-center gap-2">
+              {props.settings.inputMode === "mic" && (
+                <Button
+                  variant="ghost"
+                  className="h-10 px-3 text-muted-foreground"
+                  disabled={props.playing}
+                  onClick={() => setCalibrationOpen(true)}
+                >
+                  <Timer className="size-4" />
+                  {t("calibrate", variant)}
+                </Button>
+              )}
               <Button
                 variant="outline"
                 className="h-10 px-4"
@@ -100,17 +111,15 @@ export function ControlBar(props: ControlBarProps) {
               >
                 {t("save", variant)}
               </Button>
-              <Button
-                className="h-10 min-w-28 px-5 font-medium"
-                onClick={props.onStartStop}
-              >
-                {props.playing ? (
+              {props.playing && (
+                <Button
+                  className="h-10 min-w-28 px-5 font-medium"
+                  onClick={props.onStartStop}
+                >
                   <Square className="size-4 fill-current" />
-                ) : (
-                  <Play className="size-4 fill-current" />
-                )}
-                {props.playing ? t("stop", variant) : t("start", variant)}
-              </Button>
+                  {t("stop", variant)}
+                </Button>
+              )}
             </div>
           </div>
           <SettingsControls

@@ -101,17 +101,6 @@ export function SettingsControls({
             (value) =>
               onSettingsChange({ inputMode: value as Settings["inputMode"] }),
           )}
-          {settings.inputMode === "mic" && (
-            <Button
-              variant="ghost"
-              className="h-8 px-2.5 text-xs text-muted-foreground"
-              disabled={playing}
-              onClick={onCalibrate}
-            >
-              <Timer className="size-3.5" />
-              {t("calibrate", variant)}
-            </Button>
-          )}
           {toolbarSelect(
             t("difficulty", variant),
             "w-40",

@@ -9,12 +9,14 @@ import { StageCanvas } from "@/components/StageCanvas";
 import { Button } from "@/components/ui/button";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { useKaraoke } from "@/hooks/useKaraoke";
-import { variantFor } from "@/lib/copy";
+import { t, variantFor } from "@/lib/copy";
+import { Play } from "lucide-react";
 
 /** Top-level screen: control bar, stage, hint and results dialog. */
 export function KaraokeApp() {
   const k = useKaraoke();
-  const variant = variantFor(useBreakpoint());
+  const bp = useBreakpoint();
+  const variant = variantFor(bp);
   const [dragging, setDragging] = useState(false);
 
   return (
@@ -50,6 +52,17 @@ export function KaraokeApp() {
       >
         <div className="relative min-h-[280px] flex-1">
           <StageCanvas session={k.session} />
+          {bp === "desktop" && !k.playing && k.songId && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <Button
+                className="pointer-events-auto h-14 min-w-40 gap-2 px-8 text-base font-medium"
+                onClick={k.startStop}
+              >
+                <Play className="size-5 fill-current" />
+                {t("start", variant)}
+              </Button>
+            </div>
+          )}
         </div>
         <HintBanner variant={variant} />
         <p className="hidden px-4 pb-2 text-center text-xs text-muted-foreground max-sm:portrait:block">
