@@ -13,7 +13,8 @@ docs/*.md
 *.tsbuildinfo
 next-env.d.ts
 
-# GTSinger (CC BY-NC-SA 4.0): raw downloads and converted charts stay local
+# GTSinger (CC BY-NC-SA 4.0): raw downloads and larger local conversions stay untracked.
+# The committed subset is public/songs/fixture-technique/ (see its LICENSE.md).
 /tools/data/
 /public/songs/gtsinger/
 __pycache__/

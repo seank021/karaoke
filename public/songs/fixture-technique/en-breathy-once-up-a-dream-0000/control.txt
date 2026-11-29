@@ -1,0 +1,19 @@
+#TITLE:once up a dream
+#ARTIST:EN-Alto-1
+#LANGUAGE:English
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger breathy control take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 62 92 -1 i
+: 154 98 -2 know
+: 252 108 -1 you
+: 360 25 -4 i
+: 385 49 -2 walked
+: 434 45 -1 with
+: 479 32 -3 you
+: 511 104 -2 once
+: 615 113 3 upon
+: 728 22 1 ~
+: 750 16 0 a
+: 766 138 2 dream
+E

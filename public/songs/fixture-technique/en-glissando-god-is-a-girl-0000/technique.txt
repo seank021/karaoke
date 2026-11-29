@@ -1,0 +1,22 @@
+#TITLE:god is a girl
+#ARTIST:EN-Alto-1
+#LANGUAGE:English
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger glissando technique take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 44 117 1 remembering
+: 161 37 2 ~
+: 198 33 3 ~
+: 231 71 0 me
+: 347 115 3 discover
+: 462 30 4 ~
+: 492 19 5 ~
+: 511 20 4 and
+: 531 19 3 ~
+: 550 96 2 see
+: 688 31 3 all
+: 719 91 0 over
+: 810 31 2 ~
+: 841 43 3 the
+: 884 98 0 world
+E

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { applySidecar, parseSidecar, parseTechnique, parseUltraStar } from "@/core/ultrastar";
 
-const base = fileURLToPath(new URL("../../public/songs/gtsinger/", import.meta.url));
+const base = fileURLToPath(new URL("../../public/songs/fixture-technique/", import.meta.url));
 const hasData = existsSync(`${base}index.json`);
 
 const block = {
@@ -42,7 +42,7 @@ describe("parseTechnique", () => {
   });
 });
 
-describe.skipIf(!hasData)("converted GTSinger subset (local, gitignored)", () => {
+describe.skipIf(!hasData)("GTSinger fixtures (public/songs/fixture-technique)", () => {
   const manifest = hasData ? JSON.parse(readFileSync(`${base}index.json`, "utf8")) : { pairs: [] };
   const read = (path: string) => readFileSync(`${base}${path}`, "utf8");
 

@@ -61,16 +61,16 @@ Or import the GitHub repository in the Vercel dashboard; every push then gets it
 
 > Browsers only allow microphone access on `localhost` or `https` pages. To open the app from another device you need https.
 
-### Technique data (GTSinger, optional)
+### Technique data (GTSinger)
 
-The `/technique` work uses real singing takes from [GTSinger](https://huggingface.co/datasets/AaronZ345/GTSinger) (CC BY-NC-SA 4.0). The data is **not in the repository**: the raw download (`tools/data/`) and the converted charts (`public/songs/gtsinger/`) are gitignored, so each person generates them locally. Do not commit them. This needs Python 3.10+ and an internet connection; no audio is downloaded.
+The `/technique` work uses real singing takes from [GTSinger](https://huggingface.co/datasets/AaronZ345/GTSinger) (CC BY-NC-SA 4.0). A small converted subset is committed in `public/songs/fixture-technique/` (12 control/technique pairs, all six techniques in Korean and English, text only; license and attribution in its `LICENSE.md`), so no setup is needed to use it. To convert more clips locally you need Python 3.10+ and an internet connection; no audio is downloaded:
 
 ```bash
-python3 tools/gtsinger_fetch.py --languages Korean,English --clips 1   # about 2 MB of text files
-python3 tools/gtsinger_convert.py                                      # writes public/songs/gtsinger/
+python3 tools/gtsinger_fetch.py --languages Korean,English --clips 3   # text files into tools/data/ (gitignored)
+python3 tools/gtsinger_convert.py                                      # writes public/songs/gtsinger/ (gitignored)
 ```
 
-Options, the conversion rules and the sidecar format are in [`tools/README.md`](tools/README.md).
+Do not commit anything from `tools/data/` or `public/songs/gtsinger/`. Options, the conversion rules and the sidecar format are in [`tools/README.md`](tools/README.md).
 
 ---
 

@@ -1,0 +1,481 @@
+{
+ "technique": {
+  "schema": "karaoke-technique",
+  "version": 1,
+  "take": {
+   "id": "en-glissando-god-is-a-girl-0000/technique",
+   "songId": "en-god-is-a-girl",
+   "title": "god is a girl",
+   "clip": "0000",
+   "singer": "EN-Alto-1",
+   "language": "English",
+   "technique": "glissando",
+   "group": "technique",
+   "style": {
+    "singingMethod": "pop",
+    "pace": "fast",
+    "range": "medium",
+    "emotion": "sad"
+   },
+   "duration": 10.186
+  },
+  "pair": {
+   "role": "technique",
+   "partner": {
+    "id": "en-glissando-god-is-a-girl-0000/control",
+    "txt": "control.txt",
+    "json": "control.json"
+   }
+  },
+  "words": [
+   {
+    "text": "<SP>",
+    "t0": 0.0,
+    "t1": 0.44,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 0.0,
+      "t1": 0.44
+     }
+    ]
+   },
+   {
+    "text": "remembering",
+    "t0": 0.44,
+    "t1": 2.308,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "R",
+      "t0": 0.44,
+      "t1": 0.53
+     },
+     {
+      "text": "IY0",
+      "t0": 0.53,
+      "t1": 0.64
+     },
+     {
+      "text": "M",
+      "t0": 0.64,
+      "t1": 0.828
+     },
+     {
+      "text": "EH1",
+      "t0": 0.828,
+      "t1": 1.27
+     },
+     {
+      "text": "M",
+      "t0": 1.27,
+      "t1": 1.541
+     },
+     {
+      "text": "ER0",
+      "t0": 1.541,
+      "t1": 1.985
+     },
+     {
+      "text": "IH0",
+      "t0": 1.985,
+      "t1": 2.132
+     },
+     {
+      "text": "NG",
+      "t0": 2.132,
+      "t1": 2.308
+     }
+    ]
+   },
+   {
+    "text": "me",
+    "t0": 2.308,
+    "t1": 3.022,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "M",
+      "t0": 2.308,
+      "t1": 2.463
+     },
+     {
+      "text": "IY1",
+      "t0": 2.463,
+      "t1": 3.022
+     }
+    ]
+   },
+   {
+    "text": "<AP>",
+    "t0": 3.022,
+    "t1": 3.472,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<AP>",
+      "t0": 3.022,
+      "t1": 3.472
+     }
+    ]
+   },
+   {
+    "text": "discover",
+    "t0": 3.472,
+    "t1": 5.108,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "D",
+      "t0": 3.472,
+      "t1": 3.552
+     },
+     {
+      "text": "IH0",
+      "t0": 3.552,
+      "t1": 3.712
+     },
+     {
+      "text": "S",
+      "t0": 3.712,
+      "t1": 3.822
+     },
+     {
+      "text": "K",
+      "t0": 3.822,
+      "t1": 3.932
+     },
+     {
+      "text": "AH1",
+      "t0": 3.932,
+      "t1": 4.652
+     },
+     {
+      "text": "V",
+      "t0": 4.652,
+      "t1": 4.762
+     },
+     {
+      "text": "ER0",
+      "t0": 4.762,
+      "t1": 5.108
+     }
+    ]
+   },
+   {
+    "text": "and",
+    "t0": 5.108,
+    "t1": 5.502,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AH0",
+      "t0": 5.108,
+      "t1": 5.252
+     },
+     {
+      "text": "N",
+      "t0": 5.252,
+      "t1": 5.418
+     },
+     {
+      "text": "D",
+      "t0": 5.418,
+      "t1": 5.502
+     }
+    ]
+   },
+   {
+    "text": "see",
+    "t0": 5.502,
+    "t1": 6.463,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "S",
+      "t0": 5.502,
+      "t1": 5.746
+     },
+     {
+      "text": "IY1",
+      "t0": 5.746,
+      "t1": 6.463
+     }
+    ]
+   },
+   {
+    "text": "<AP>",
+    "t0": 6.463,
+    "t1": 6.883,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<AP>",
+      "t0": 6.463,
+      "t1": 6.883
+     }
+    ]
+   },
+   {
+    "text": "all",
+    "t0": 6.883,
+    "t1": 7.189,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AA1",
+      "t0": 6.883,
+      "t1": 6.953
+     },
+     {
+      "text": "L",
+      "t0": 6.953,
+      "t1": 7.189
+     }
+    ]
+   },
+   {
+    "text": "over",
+    "t0": 7.189,
+    "t1": 8.412,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "OW1",
+      "t0": 7.189,
+      "t1": 7.944
+     },
+     {
+      "text": "V",
+      "t0": 7.944,
+      "t1": 8.104
+     },
+     {
+      "text": "ER0",
+      "t0": 8.104,
+      "t1": 8.412
+     }
+    ]
+   },
+   {
+    "text": "the",
+    "t0": 8.412,
+    "t1": 8.839,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "DH",
+      "t0": 8.412,
+      "t1": 8.487
+     },
+     {
+      "text": "AH0",
+      "t0": 8.487,
+      "t1": 8.839
+     }
+    ]
+   },
+   {
+    "text": "world",
+    "t0": 8.839,
+    "t1": 9.825,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "W",
+      "t0": 8.839,
+      "t1": 8.999
+     },
+     {
+      "text": "ER1",
+      "t0": 8.999,
+      "t1": 9.405
+     },
+     {
+      "text": "L",
+      "t0": 9.405,
+      "t1": 9.624
+     },
+     {
+      "text": "D",
+      "t0": 9.624,
+      "t1": 9.825
+     }
+    ]
+   },
+   {
+    "text": "<AP>",
+    "t0": 9.825,
+    "t1": 10.186,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<AP>",
+      "t0": 9.825,
+      "t1": 10.186
+     }
+    ]
+   }
+  ],
+  "spans": [
+   {
+    "technique": "mixed_voice",
+    "word": 1,
+    "phonemes": [
+     "R",
+     "IY0",
+     "M",
+     "EH1",
+     "M",
+     "ER0",
+     "IH0",
+     "NG"
+    ],
+    "t0": 0.44,
+    "t1": 2.308
+   },
+   {
+    "technique": "glissando",
+    "word": 1,
+    "phonemes": [
+     "ER0",
+     "IH0"
+    ],
+    "t0": 1.541,
+    "t1": 2.132
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 2,
+    "phonemes": [
+     "M",
+     "IY1"
+    ],
+    "t0": 2.308,
+    "t1": 3.022
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 4,
+    "phonemes": [
+     "D",
+     "IH0",
+     "S",
+     "K",
+     "AH1",
+     "V",
+     "ER0"
+    ],
+    "t0": 3.472,
+    "t1": 5.108
+   },
+   {
+    "technique": "glissando",
+    "word": 4,
+    "phonemes": [
+     "AH1"
+    ],
+    "t0": 3.932,
+    "t1": 4.652
+   },
+   {
+    "technique": "glissando",
+    "word": 4,
+    "phonemes": [
+     "ER0"
+    ],
+    "t0": 4.762,
+    "t1": 5.108
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 5,
+    "phonemes": [
+     "AH0",
+     "N",
+     "D"
+    ],
+    "t0": 5.108,
+    "t1": 5.502
+   },
+   {
+    "technique": "glissando",
+    "word": 5,
+    "phonemes": [
+     "N"
+    ],
+    "t0": 5.252,
+    "t1": 5.418
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 6,
+    "phonemes": [
+     "S",
+     "IY1"
+    ],
+    "t0": 5.502,
+    "t1": 6.463
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 8,
+    "phonemes": [
+     "AA1",
+     "L"
+    ],
+    "t0": 6.883,
+    "t1": 7.189
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 9,
+    "phonemes": [
+     "OW1",
+     "V",
+     "ER0"
+    ],
+    "t0": 7.189,
+    "t1": 8.412
+   },
+   {
+    "technique": "glissando",
+    "word": 9,
+    "phonemes": [
+     "ER0"
+    ],
+    "t0": 8.104,
+    "t1": 8.412
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 10,
+    "phonemes": [
+     "DH",
+     "AH0"
+    ],
+    "t0": 8.412,
+    "t1": 8.839
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 11,
+    "phonemes": [
+     "W",
+     "ER1",
+     "L",
+     "D"
+    ],
+    "t0": 8.839,
+    "t1": 9.825
+   }
+  ],
+  "license": {
+   "name": "CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "source": "https://huggingface.co/datasets/AaronZ345/GTSinger",
+   "citation": "Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832"
+  }
+ }
+}

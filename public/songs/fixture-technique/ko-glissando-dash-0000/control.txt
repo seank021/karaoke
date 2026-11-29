@@ -1,0 +1,47 @@
+#TITLE:dash
+#ARTIST:KO-Soprano-1
+#LANGUAGE:Korean
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger glissando control take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 51 38 1 떨
+: 89 9 1 ~
+: 98 18 5 리
+: 116 31 4 ~
+: 147 42 9 는
+: 222 30 0 난
+: 252 32 5 달
+: 284 22 3 려
+: 306 8 9 가
+- 314
+: 385 26 0 저
+: 411 58 6 멀
+: 469 18 4 리
+: 487 36 12 펼
+: 523 49 7 쳐
+: 572 32 5 진
+: 604 32 3 거
+: 636 25 -1 ~
+: 661 59 3 친
+- 720
+: 783 37 -2 가
+: 831 31 1 본
+: 862 20 0 적
+- 882
+: 942 25 -3 는
+- 967
+: 1078 85 0 아
+- 1163
+: 1301 31 0 끌
+: 1332 10 3 어
+- 1342
+: 1463 23 0 무
+: 1486 38 5 한
+: 1524 27 3 대
+: 1551 9 6 로
+- 1560
+: 1810 64 10 곳
+: 1874 8 13 이
+- 1882
+: 1966 18 14 ~
+E

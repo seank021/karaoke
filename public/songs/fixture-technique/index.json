@@ -1,0 +1,264 @@
+{
+ "schema": "karaoke-technique",
+ "version": 1,
+ "license": {
+  "name": "CC BY-NC-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "source": "https://huggingface.co/datasets/AaronZ345/GTSinger",
+  "citation": "Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832"
+ },
+ "pairs": [
+  {
+   "id": "en-breathy-once-up-a-dream-0000",
+   "songId": "en-once-up-a-dream",
+   "title": "once up a dream",
+   "language": "English",
+   "singer": "EN-Alto-1",
+   "technique": "breathy",
+   "clip": "0000",
+   "control": {
+    "txt": "en-breathy-once-up-a-dream-0000/control.txt",
+    "json": "en-breathy-once-up-a-dream-0000/control.json",
+    "notes": 12,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "en-breathy-once-up-a-dream-0000/technique.txt",
+    "json": "en-breathy-once-up-a-dream-0000/technique.json",
+    "notes": 11,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "en-glissando-god-is-a-girl-0000",
+   "songId": "en-god-is-a-girl",
+   "title": "god is a girl",
+   "language": "English",
+   "singer": "EN-Alto-1",
+   "technique": "glissando",
+   "clip": "0000",
+   "control": {
+    "txt": "en-glissando-god-is-a-girl-0000/control.txt",
+    "json": "en-glissando-god-is-a-girl-0000/control.json",
+    "notes": 12,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "en-glissando-god-is-a-girl-0000/technique.txt",
+    "json": "en-glissando-god-is-a-girl-0000/technique.json",
+    "notes": 15,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "en-falsetto-god-is-a-girl-0000",
+   "songId": "en-god-is-a-girl",
+   "title": "god is a girl",
+   "language": "English",
+   "singer": "EN-Alto-1",
+   "technique": "falsetto",
+   "clip": "0000",
+   "control": {
+    "txt": "en-falsetto-god-is-a-girl-0000/control.txt",
+    "json": "en-falsetto-god-is-a-girl-0000/control.json",
+    "notes": 8,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "en-falsetto-god-is-a-girl-0000/technique.txt",
+    "json": "en-falsetto-god-is-a-girl-0000/technique.json",
+    "notes": 9,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "en-mixed-voice-god-is-a-girl-0000",
+   "songId": "en-god-is-a-girl",
+   "title": "god is a girl",
+   "language": "English",
+   "singer": "EN-Alto-1",
+   "technique": "mixed_voice",
+   "clip": "0000",
+   "control": {
+    "txt": "en-mixed-voice-god-is-a-girl-0000/control.txt",
+    "json": "en-mixed-voice-god-is-a-girl-0000/control.json",
+    "notes": 8,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "en-mixed-voice-god-is-a-girl-0000/technique.txt",
+    "json": "en-mixed-voice-god-is-a-girl-0000/technique.json",
+    "notes": 8,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "en-pharyngeal-tell-me-that-you-love-me-0000",
+   "songId": "en-tell-me-that-you-love-me",
+   "title": "tell me that you love me",
+   "language": "English",
+   "singer": "EN-Alto-1",
+   "technique": "pharyngeal",
+   "clip": "0000",
+   "control": {
+    "txt": "en-pharyngeal-tell-me-that-you-love-me-0000/control.txt",
+    "json": "en-pharyngeal-tell-me-that-you-love-me-0000/control.json",
+    "notes": 5,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "en-pharyngeal-tell-me-that-you-love-me-0000/technique.txt",
+    "json": "en-pharyngeal-tell-me-that-you-love-me-0000/technique.json",
+    "notes": 5,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "en-vibrato-edelweiss-0000",
+   "songId": "en-edelweiss",
+   "title": "edelweiss",
+   "language": "English",
+   "singer": "EN-Alto-1",
+   "technique": "vibrato",
+   "clip": "0000",
+   "control": {
+    "txt": "en-vibrato-edelweiss-0000/control.txt",
+    "json": "en-vibrato-edelweiss-0000/control.json",
+    "notes": 2,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "en-vibrato-edelweiss-0000/technique.txt",
+    "json": "en-vibrato-edelweiss-0000/technique.json",
+    "notes": 5,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "ko-breathy-s603623-0000",
+   "songId": "ko-s603623",
+   "title": "안부",
+   "language": "Korean",
+   "singer": "KO-Soprano-1",
+   "technique": "breathy",
+   "clip": "0000",
+   "control": {
+    "txt": "ko-breathy-s603623-0000/control.txt",
+    "json": "ko-breathy-s603623-0000/control.json",
+    "notes": 33,
+    "musicxmlMatch": 0.96
+   },
+   "techniqueTake": {
+    "txt": "ko-breathy-s603623-0000/technique.txt",
+    "json": "ko-breathy-s603623-0000/technique.json",
+    "notes": 36,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "ko-glissando-dash-0000",
+   "songId": "ko-dash",
+   "title": "dash",
+   "language": "Korean",
+   "singer": "KO-Soprano-1",
+   "technique": "glissando",
+   "clip": "0000",
+   "control": {
+    "txt": "ko-glissando-dash-0000/control.txt",
+    "json": "ko-glissando-dash-0000/control.json",
+    "notes": 32,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "ko-glissando-dash-0000/technique.txt",
+    "json": "ko-glissando-dash-0000/technique.json",
+    "notes": 30,
+    "musicxmlMatch": 0.98
+   }
+  },
+  {
+   "id": "ko-falsetto-blueming-0000",
+   "songId": "ko-blueming",
+   "title": "blueming",
+   "language": "Korean",
+   "singer": "KO-Soprano-1",
+   "technique": "falsetto",
+   "clip": "0000",
+   "control": {
+    "txt": "ko-falsetto-blueming-0000/control.txt",
+    "json": "ko-falsetto-blueming-0000/control.json",
+    "notes": 59,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "ko-falsetto-blueming-0000/technique.txt",
+    "json": "ko-falsetto-blueming-0000/technique.json",
+    "notes": 50,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "ko-mixed-voice-blueming-0000",
+   "songId": "ko-blueming",
+   "title": "blueming",
+   "language": "Korean",
+   "singer": "KO-Soprano-1",
+   "technique": "mixed_voice",
+   "clip": "0000",
+   "control": {
+    "txt": "ko-mixed-voice-blueming-0000/control.txt",
+    "json": "ko-mixed-voice-blueming-0000/control.json",
+    "notes": 59,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "ko-mixed-voice-blueming-0000/technique.txt",
+    "json": "ko-mixed-voice-blueming-0000/technique.json",
+    "notes": 47,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "ko-pharyngeal-celebrity-0000",
+   "songId": "ko-celebrity",
+   "title": "celebrity",
+   "language": "Korean",
+   "singer": "KO-Soprano-1",
+   "technique": "pharyngeal",
+   "clip": "0000",
+   "control": {
+    "txt": "ko-pharyngeal-celebrity-0000/control.txt",
+    "json": "ko-pharyngeal-celebrity-0000/control.json",
+    "notes": 32,
+    "musicxmlMatch": 0.978
+   },
+   "techniqueTake": {
+    "txt": "ko-pharyngeal-celebrity-0000/technique.txt",
+    "json": "ko-pharyngeal-celebrity-0000/technique.json",
+    "notes": 36,
+    "musicxmlMatch": 1.0
+   }
+  },
+  {
+   "id": "ko-vibrato-s751897-0000",
+   "songId": "ko-s751897",
+   "title": "도망가자",
+   "language": "Korean",
+   "singer": "KO-Soprano-1",
+   "technique": "vibrato",
+   "clip": "0000",
+   "control": {
+    "txt": "ko-vibrato-s751897-0000/control.txt",
+    "json": "ko-vibrato-s751897-0000/control.json",
+    "notes": 28,
+    "musicxmlMatch": 1.0
+   },
+   "techniqueTake": {
+    "txt": "ko-vibrato-s751897-0000/technique.txt",
+    "json": "ko-vibrato-s751897-0000/technique.json",
+    "notes": 24,
+    "musicxmlMatch": 1.0
+   }
+  }
+ ]
+}

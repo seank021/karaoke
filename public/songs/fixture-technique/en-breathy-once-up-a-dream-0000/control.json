@@ -1,0 +1,304 @@
+{
+ "technique": {
+  "schema": "karaoke-technique",
+  "version": 1,
+  "take": {
+   "id": "en-breathy-once-up-a-dream-0000/control",
+   "songId": "en-once-up-a-dream",
+   "title": "once up a dream",
+   "clip": "0000",
+   "singer": "EN-Alto-1",
+   "language": "English",
+   "technique": "breathy",
+   "group": "control",
+   "style": {
+    "singingMethod": "pop",
+    "pace": "fast",
+    "range": "medium",
+    "emotion": "sad"
+   },
+   "duration": 10.282
+  },
+  "pair": {
+   "role": "control",
+   "partner": {
+    "id": "en-breathy-once-up-a-dream-0000/technique",
+    "txt": "technique.txt",
+    "json": "technique.json"
+   }
+  },
+  "words": [
+   {
+    "text": "<SP>",
+    "t0": 0.0,
+    "t1": 0.62,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 0.0,
+      "t1": 0.62
+     }
+    ]
+   },
+   {
+    "text": "i",
+    "t0": 0.62,
+    "t1": 1.54,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AY1",
+      "t0": 0.62,
+      "t1": 1.54
+     }
+    ]
+   },
+   {
+    "text": "know",
+    "t0": 1.54,
+    "t1": 2.52,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "N",
+      "t0": 1.54,
+      "t1": 1.67
+     },
+     {
+      "text": "OW1",
+      "t0": 1.67,
+      "t1": 2.52
+     }
+    ]
+   },
+   {
+    "text": "you",
+    "t0": 2.52,
+    "t1": 3.601,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "Y",
+      "t0": 2.52,
+      "t1": 2.82
+     },
+     {
+      "text": "UW1",
+      "t0": 2.82,
+      "t1": 3.601
+     }
+    ]
+   },
+   {
+    "text": "i",
+    "t0": 3.601,
+    "t1": 3.851,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AY1",
+      "t0": 3.601,
+      "t1": 3.851
+     }
+    ]
+   },
+   {
+    "text": "walked",
+    "t0": 3.851,
+    "t1": 4.341,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "W",
+      "t0": 3.851,
+      "t1": 3.981
+     },
+     {
+      "text": "AO1",
+      "t0": 3.981,
+      "t1": 4.191
+     },
+     {
+      "text": "K",
+      "t0": 4.191,
+      "t1": 4.311
+     },
+     {
+      "text": "T",
+      "t0": 4.311,
+      "t1": 4.341
+     }
+    ]
+   },
+   {
+    "text": "with",
+    "t0": 4.341,
+    "t1": 4.791,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "W",
+      "t0": 4.341,
+      "t1": 4.401
+     },
+     {
+      "text": "IH1",
+      "t0": 4.401,
+      "t1": 4.601
+     },
+     {
+      "text": "TH",
+      "t0": 4.601,
+      "t1": 4.791
+     }
+    ]
+   },
+   {
+    "text": "you",
+    "t0": 4.791,
+    "t1": 5.111,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "Y",
+      "t0": 4.791,
+      "t1": 4.941
+     },
+     {
+      "text": "UW1",
+      "t0": 4.941,
+      "t1": 5.111
+     }
+    ]
+   },
+   {
+    "text": "once",
+    "t0": 5.111,
+    "t1": 6.151,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "W",
+      "t0": 5.111,
+      "t1": 5.261
+     },
+     {
+      "text": "AH1",
+      "t0": 5.261,
+      "t1": 5.831
+     },
+     {
+      "text": "N",
+      "t0": 5.831,
+      "t1": 5.961
+     },
+     {
+      "text": "S",
+      "t0": 5.961,
+      "t1": 6.151
+     }
+    ]
+   },
+   {
+    "text": "upon",
+    "t0": 6.151,
+    "t1": 7.502,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AH0",
+      "t0": 6.151,
+      "t1": 6.401
+     },
+     {
+      "text": "P",
+      "t0": 6.401,
+      "t1": 6.511
+     },
+     {
+      "text": "AA1",
+      "t0": 6.511,
+      "t1": 7.221
+     },
+     {
+      "text": "N",
+      "t0": 7.221,
+      "t1": 7.502
+     }
+    ]
+   },
+   {
+    "text": "a",
+    "t0": 7.502,
+    "t1": 7.662,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AH0",
+      "t0": 7.502,
+      "t1": 7.662
+     }
+    ]
+   },
+   {
+    "text": "dream",
+    "t0": 7.662,
+    "t1": 9.042,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "D",
+      "t0": 7.662,
+      "t1": 7.792
+     },
+     {
+      "text": "R",
+      "t0": 7.792,
+      "t1": 7.922
+     },
+     {
+      "text": "IY1",
+      "t0": 7.922,
+      "t1": 8.902
+     },
+     {
+      "text": "M",
+      "t0": 8.902,
+      "t1": 9.042
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 9.042,
+    "t1": 10.282,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 9.042,
+      "t1": 10.282
+     }
+    ]
+   }
+  ],
+  "spans": [
+   {
+    "technique": "glissando",
+    "word": 9,
+    "phonemes": [
+     "N"
+    ],
+    "t0": 7.221,
+    "t1": 7.502
+   }
+  ],
+  "license": {
+   "name": "CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "source": "https://huggingface.co/datasets/AaronZ345/GTSinger",
+   "citation": "Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832"
+  }
+ }
+}

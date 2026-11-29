@@ -1,0 +1,12 @@
+#TITLE:edelweiss
+#ARTIST:EN-Alto-1
+#LANGUAGE:English
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger vibrato technique take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 170 28 -5 ~
+: 198 289 -4 edelweiss
+: 531 28 3 ~
+: 559 129 -1 ~
+: 688 144 -3 edelweiss
+E

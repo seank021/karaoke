@@ -1,0 +1,19 @@
+#TITLE:god is a girl
+#ARTIST:EN-Alto-1
+#LANGUAGE:English
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger glissando control take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 45 127 1 remembering
+: 172 83 3 ~
+: 255 80 0 me
+: 369 145 3 discover
+: 514 26 5 ~
+: 540 36 3 and
+: 576 87 2 see
+: 702 34 3 all
+: 736 91 0 over
+: 827 39 2 ~
+: 866 46 2 the
+: 912 86 0 world
+E

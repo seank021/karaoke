@@ -1,0 +1,1325 @@
+{
+ "technique": {
+  "schema": "karaoke-technique",
+  "version": 1,
+  "take": {
+   "id": "ko-falsetto-blueming-0000/technique",
+   "songId": "ko-blueming",
+   "title": "blueming",
+   "clip": "0000",
+   "singer": "KO-Soprano-1",
+   "language": "Korean",
+   "technique": "falsetto",
+   "group": "technique",
+   "style": {
+    "singingMethod": "pop",
+    "pace": "slow",
+    "range": "high",
+    "emotion": "happy"
+   },
+   "duration": 21.355
+  },
+  "pair": {
+   "role": "technique",
+   "partner": {
+    "id": "ko-falsetto-blueming-0000/control",
+    "txt": "control.txt",
+    "json": "control.json"
+   }
+  },
+  "words": [
+   {
+    "text": "<SP>",
+    "t0": 0.0,
+    "t1": 1.2,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 0.0,
+      "t1": 1.2
+     }
+    ]
+   },
+   {
+    "text": "뭐",
+    "t0": 1.2,
+    "t1": 1.62,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "m",
+      "t0": 1.2,
+      "t1": 1.32
+     },
+     {
+      "text": "w",
+      "t0": 1.32,
+      "t1": 1.4
+     },
+     {
+      "text": "ʌ",
+      "t0": 1.4,
+      "t1": 1.62
+     }
+    ]
+   },
+   {
+    "text": "해",
+    "t0": 1.62,
+    "t1": 2.02,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "h",
+      "t0": 1.62,
+      "t1": 1.72
+     },
+     {
+      "text": "ɛ",
+      "t0": 1.72,
+      "t1": 2.02
+     }
+    ]
+   },
+   {
+    "text": "라",
+    "t0": 2.02,
+    "t1": 2.16,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɾ",
+      "t0": 2.02,
+      "t1": 2.08
+     },
+     {
+      "text": "a",
+      "t0": 2.08,
+      "t1": 2.16
+     }
+    ]
+   },
+   {
+    "text": "는",
+    "t0": 2.16,
+    "t1": 2.48,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "n",
+      "t0": 2.16,
+      "t1": 2.26
+     },
+     {
+      "text": "ɯ",
+      "t0": 2.26,
+      "t1": 2.38
+     },
+     {
+      "text": "n",
+      "t0": 2.38,
+      "t1": 2.48
+     }
+    ]
+   },
+   {
+    "text": "두",
+    "t0": 2.48,
+    "t1": 2.78,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "t",
+      "t0": 2.48,
+      "t1": 2.56
+     },
+     {
+      "text": "u",
+      "t0": 2.56,
+      "t1": 2.78
+     }
+    ]
+   },
+   {
+    "text": "글",
+    "t0": 2.78,
+    "t1": 2.96,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "k",
+      "t0": 2.78,
+      "t1": 2.86
+     },
+     {
+      "text": "ɯ",
+      "t0": 2.86,
+      "t1": 2.92
+     },
+     {
+      "text": "l",
+      "t0": 2.92,
+      "t1": 2.96
+     }
+    ]
+   },
+   {
+    "text": "자",
+    "t0": 2.96,
+    "t1": 3.24,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "tɕ",
+      "t0": 2.96,
+      "t1": 3.06
+     },
+     {
+      "text": "a",
+      "t0": 3.06,
+      "t1": 3.24
+     }
+    ]
+   },
+   {
+    "text": "에",
+    "t0": 3.24,
+    "t1": 3.705,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "e",
+      "t0": 3.24,
+      "t1": 3.705
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 3.705,
+    "t1": 4.28,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 3.705,
+      "t1": 4.28
+     }
+    ]
+   },
+   {
+    "text": "네",
+    "t0": 4.28,
+    "t1": 4.44,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "n",
+      "t0": 4.28,
+      "t1": 4.36
+     },
+     {
+      "text": "e",
+      "t0": 4.36,
+      "t1": 4.44
+     }
+    ]
+   },
+   {
+    "text": "가",
+    "t0": 4.44,
+    "t1": 4.56,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "k",
+      "t0": 4.44,
+      "t1": 4.5
+     },
+     {
+      "text": "a",
+      "t0": 4.5,
+      "t1": 4.56
+     }
+    ]
+   },
+   {
+    "text": "보",
+    "t0": 4.56,
+    "t1": 4.86,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "b",
+      "t0": 4.56,
+      "t1": 4.64
+     },
+     {
+      "text": "o",
+      "t0": 4.64,
+      "t1": 4.86
+     }
+    ]
+   },
+   {
+    "text": "고",
+    "t0": 4.86,
+    "t1": 5.0,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "k",
+      "t0": 4.86,
+      "t1": 4.92
+     },
+     {
+      "text": "o",
+      "t0": 4.92,
+      "t1": 5.0
+     }
+    ]
+   },
+   {
+    "text": "싶",
+    "t0": 5.0,
+    "t1": 5.34,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɕ",
+      "t0": 5.0,
+      "t1": 5.1
+     },
+     {
+      "text": "i",
+      "t0": 5.1,
+      "t1": 5.22
+     },
+     {
+      "text": "p",
+      "t0": 5.22,
+      "t1": 5.34
+     }
+    ]
+   },
+   {
+    "text": "어",
+    "t0": 5.34,
+    "t1": 5.48,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ʌ",
+      "t0": 5.34,
+      "t1": 5.48
+     }
+    ]
+   },
+   {
+    "text": "나",
+    "t0": 5.48,
+    "t1": 5.76,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "n",
+      "t0": 5.48,
+      "t1": 5.56
+     },
+     {
+      "text": "a",
+      "t0": 5.56,
+      "t1": 5.76
+     }
+    ]
+   },
+   {
+    "text": "의",
+    "t0": 5.76,
+    "t1": 6.04,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɯ",
+      "t0": 5.76,
+      "t1": 5.88
+     },
+     {
+      "text": "i",
+      "t0": 5.88,
+      "t1": 6.04
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 6.04,
+    "t1": 6.14,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 6.04,
+      "t1": 6.14
+     }
+    ]
+   },
+   {
+    "text": "속",
+    "t0": 6.14,
+    "t1": 6.44,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "s",
+      "t0": 6.14,
+      "t1": 6.24
+     },
+     {
+      "text": "o",
+      "t0": 6.24,
+      "t1": 6.36
+     },
+     {
+      "text": "k",
+      "t0": 6.36,
+      "t1": 6.44
+     }
+    ]
+   },
+   {
+    "text": "마",
+    "t0": 6.44,
+    "t1": 6.66,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "m",
+      "t0": 6.44,
+      "t1": 6.52
+     },
+     {
+      "text": "a",
+      "t0": 6.52,
+      "t1": 6.66
+     }
+    ]
+   },
+   {
+    "text": "음",
+    "t0": 6.66,
+    "t1": 6.9,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɯ",
+      "t0": 6.66,
+      "t1": 6.78
+     },
+     {
+      "text": "m",
+      "t0": 6.78,
+      "t1": 6.9
+     }
+    ]
+   },
+   {
+    "text": "을",
+    "t0": 6.9,
+    "t1": 7.2,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɯ",
+      "t0": 6.9,
+      "t1": 7.04
+     },
+     {
+      "text": "l",
+      "t0": 7.04,
+      "t1": 7.2
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 7.2,
+    "t1": 7.8,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 7.2,
+      "t1": 7.8
+     }
+    ]
+   },
+   {
+    "text": "담",
+    "t0": 7.8,
+    "t1": 8.0,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "t",
+      "t0": 7.8,
+      "t1": 7.88
+     },
+     {
+      "text": "a",
+      "t0": 7.88,
+      "t1": 7.96
+     },
+     {
+      "text": "m",
+      "t0": 7.96,
+      "t1": 8.0
+     }
+    ]
+   },
+   {
+    "text": "아",
+    "t0": 8.0,
+    "t1": 8.65,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "a",
+      "t0": 8.0,
+      "t1": 8.65
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 8.65,
+    "t1": 9.12,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 8.65,
+      "t1": 9.12
+     }
+    ]
+   },
+   {
+    "text": "우",
+    "t0": 9.12,
+    "t1": 10.02,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "u",
+      "t0": 9.12,
+      "t1": 10.02
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 10.02,
+    "t1": 11.56,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 10.02,
+      "t1": 11.56
+     }
+    ]
+   },
+   {
+    "text": "이",
+    "t0": 11.56,
+    "t1": 11.68,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "i",
+      "t0": 11.56,
+      "t1": 11.68
+     }
+    ]
+   },
+   {
+    "text": "모",
+    "t0": 11.68,
+    "t1": 11.96,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "m",
+      "t0": 11.68,
+      "t1": 11.76
+     },
+     {
+      "text": "o",
+      "t0": 11.76,
+      "t1": 11.96
+     }
+    ]
+   },
+   {
+    "text": "티",
+    "t0": 11.96,
+    "t1": 12.24,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "tʰ",
+      "t0": 11.96,
+      "t1": 12.04
+     },
+     {
+      "text": "i",
+      "t0": 12.04,
+      "t1": 12.24
+     }
+    ]
+   },
+   {
+    "text": "콘",
+    "t0": 12.24,
+    "t1": 12.56,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "kʰ",
+      "t0": 12.24,
+      "t1": 12.34
+     },
+     {
+      "text": "o",
+      "t0": 12.34,
+      "t1": 12.48
+     },
+     {
+      "text": "n",
+      "t0": 12.48,
+      "t1": 12.56
+     }
+    ]
+   },
+   {
+    "text": "하",
+    "t0": 12.56,
+    "t1": 12.76,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "h",
+      "t0": 12.56,
+      "t1": 12.64
+     },
+     {
+      "text": "a",
+      "t0": 12.64,
+      "t1": 12.76
+     }
+    ]
+   },
+   {
+    "text": "나",
+    "t0": 12.76,
+    "t1": 12.92,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "n",
+      "t0": 12.76,
+      "t1": 12.82
+     },
+     {
+      "text": "a",
+      "t0": 12.82,
+      "t1": 12.92
+     }
+    ]
+   },
+   {
+    "text": "하",
+    "t0": 12.92,
+    "t1": 13.12,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "h",
+      "t0": 12.92,
+      "t1": 13.0
+     },
+     {
+      "text": "a",
+      "t0": 13.0,
+      "t1": 13.12
+     }
+    ]
+   },
+   {
+    "text": "나",
+    "t0": 13.12,
+    "t1": 13.3,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "n",
+      "t0": 13.12,
+      "t1": 13.18
+     },
+     {
+      "text": "a",
+      "t0": 13.18,
+      "t1": 13.3
+     }
+    ]
+   },
+   {
+    "text": "속",
+    "t0": 13.3,
+    "t1": 13.56,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "s",
+      "t0": 13.3,
+      "t1": 13.4
+     },
+     {
+      "text": "o",
+      "t0": 13.4,
+      "t1": 13.5
+     },
+     {
+      "text": "k",
+      "t0": 13.5,
+      "t1": 13.56
+     }
+    ]
+   },
+   {
+    "text": "에",
+    "t0": 13.56,
+    "t1": 13.9,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "e",
+      "t0": 13.56,
+      "t1": 13.9
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 13.9,
+    "t1": 14.44,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 13.9,
+      "t1": 14.44
+     }
+    ]
+   },
+   {
+    "text": "달",
+    "t0": 14.44,
+    "t1": 14.62,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "t",
+      "t0": 14.44,
+      "t1": 14.5
+     },
+     {
+      "text": "a",
+      "t0": 14.5,
+      "t1": 14.58
+     },
+     {
+      "text": "l",
+      "t0": 14.58,
+      "t1": 14.62
+     }
+    ]
+   },
+   {
+    "text": "라",
+    "t0": 14.62,
+    "t1": 14.78,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɾ",
+      "t0": 14.62,
+      "t1": 14.68
+     },
+     {
+      "text": "a",
+      "t0": 14.68,
+      "t1": 14.78
+     }
+    ]
+   },
+   {
+    "text": "지",
+    "t0": 14.78,
+    "t1": 15.12,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "tɕ",
+      "t0": 14.78,
+      "t1": 14.88
+     },
+     {
+      "text": "i",
+      "t0": 14.88,
+      "t1": 15.12
+     }
+    ]
+   },
+   {
+    "text": "는",
+    "t0": 15.12,
+    "t1": 15.44,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "n",
+      "t0": 15.12,
+      "t1": 15.22
+     },
+     {
+      "text": "ɯ",
+      "t0": 15.22,
+      "t1": 15.34
+     },
+     {
+      "text": "n",
+      "t0": 15.34,
+      "t1": 15.44
+     }
+    ]
+   },
+   {
+    "text": "내",
+    "t0": 15.44,
+    "t1": 15.62,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "n",
+      "t0": 15.44,
+      "t1": 15.52
+     },
+     {
+      "text": "e",
+      "t0": 15.52,
+      "t1": 15.62
+     }
+    ]
+   },
+   {
+    "text": "미",
+    "t0": 15.62,
+    "t1": 15.82,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "m",
+      "t0": 15.62,
+      "t1": 15.68
+     },
+     {
+      "text": "i",
+      "t0": 15.68,
+      "t1": 15.82
+     }
+    ]
+   },
+   {
+    "text": "묘",
+    "t0": 15.82,
+    "t1": 16.14,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "m",
+      "t0": 15.82,
+      "t1": 15.9
+     },
+     {
+      "text": "j",
+      "t0": 15.9,
+      "t1": 15.98
+     },
+     {
+      "text": "o",
+      "t0": 15.98,
+      "t1": 16.14
+     }
+    ]
+   },
+   {
+    "text": "한",
+    "t0": 16.14,
+    "t1": 16.5,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "h",
+      "t0": 16.14,
+      "t1": 16.24
+     },
+     {
+      "text": "a",
+      "t0": 16.24,
+      "t1": 16.42
+     },
+     {
+      "text": "n",
+      "t0": 16.42,
+      "t1": 16.5
+     }
+    ]
+   },
+   {
+    "text": "심",
+    "t0": 16.5,
+    "t1": 16.76,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɕ",
+      "t0": 16.5,
+      "t1": 16.6
+     },
+     {
+      "text": "i",
+      "t0": 16.6,
+      "t1": 16.68
+     },
+     {
+      "text": "m",
+      "t0": 16.68,
+      "t1": 16.76
+     }
+    ]
+   },
+   {
+    "text": "리",
+    "t0": 16.76,
+    "t1": 16.92,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɾ",
+      "t0": 16.76,
+      "t1": 16.82
+     },
+     {
+      "text": "i",
+      "t0": 16.82,
+      "t1": 16.92
+     }
+    ]
+   },
+   {
+    "text": "를",
+    "t0": 16.92,
+    "t1": 17.28,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "ɾ",
+      "t0": 16.92,
+      "t1": 17.0
+     },
+     {
+      "text": "ɯ",
+      "t0": 17.0,
+      "t1": 17.14
+     },
+     {
+      "text": "l",
+      "t0": 17.14,
+      "t1": 17.28
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 17.28,
+    "t1": 17.92,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 17.28,
+      "t1": 17.92
+     }
+    ]
+   },
+   {
+    "text": "알",
+    "t0": 17.92,
+    "t1": 18.3,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "a",
+      "t0": 17.92,
+      "t1": 18.14
+     },
+     {
+      "text": "l",
+      "t0": 18.14,
+      "t1": 18.3
+     }
+    ]
+   },
+   {
+    "text": "까",
+    "t0": 18.3,
+    "t1": 18.66,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "k͈",
+      "t0": 18.3,
+      "t1": 18.42
+     },
+     {
+      "text": "a",
+      "t0": 18.42,
+      "t1": 18.66
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 18.66,
+    "t1": 19.32,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 18.66,
+      "t1": 19.32
+     }
+    ]
+   },
+   {
+    "text": "우",
+    "t0": 19.32,
+    "t1": 20.1,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "u",
+      "t0": 19.32,
+      "t1": 20.1
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 20.1,
+    "t1": 21.355,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 20.1,
+      "t1": 21.355
+     }
+    ]
+   }
+  ],
+  "spans": [
+   {
+    "technique": "glissando",
+    "word": 1,
+    "phonemes": [
+     "w",
+     "ʌ"
+    ],
+    "t0": 1.32,
+    "t1": 1.62
+   },
+   {
+    "technique": "falsetto",
+    "word": 3,
+    "phonemes": [
+     "ɾ",
+     "a"
+    ],
+    "t0": 2.02,
+    "t1": 2.16
+   },
+   {
+    "technique": "glissando",
+    "word": 3,
+    "phonemes": [
+     "ɾ",
+     "a"
+    ],
+    "t0": 2.02,
+    "t1": 2.16
+   },
+   {
+    "technique": "falsetto",
+    "word": 4,
+    "phonemes": [
+     "n",
+     "ɯ",
+     "n"
+    ],
+    "t0": 2.16,
+    "t1": 2.48
+   },
+   {
+    "technique": "glissando",
+    "word": 4,
+    "phonemes": [
+     "n",
+     "ɯ",
+     "n"
+    ],
+    "t0": 2.16,
+    "t1": 2.48
+   },
+   {
+    "technique": "falsetto",
+    "word": 5,
+    "phonemes": [
+     "t",
+     "u"
+    ],
+    "t0": 2.48,
+    "t1": 2.78
+   },
+   {
+    "technique": "glissando",
+    "word": 5,
+    "phonemes": [
+     "t",
+     "u"
+    ],
+    "t0": 2.48,
+    "t1": 2.78
+   },
+   {
+    "technique": "falsetto",
+    "word": 6,
+    "phonemes": [
+     "k",
+     "ɯ",
+     "l"
+    ],
+    "t0": 2.78,
+    "t1": 2.96
+   },
+   {
+    "technique": "glissando",
+    "word": 6,
+    "phonemes": [
+     "k",
+     "ɯ",
+     "l"
+    ],
+    "t0": 2.78,
+    "t1": 2.96
+   },
+   {
+    "technique": "falsetto",
+    "word": 7,
+    "phonemes": [
+     "tɕ",
+     "a"
+    ],
+    "t0": 2.96,
+    "t1": 3.24
+   },
+   {
+    "technique": "glissando",
+    "word": 7,
+    "phonemes": [
+     "tɕ",
+     "a"
+    ],
+    "t0": 2.96,
+    "t1": 3.24
+   },
+   {
+    "technique": "falsetto",
+    "word": 11,
+    "phonemes": [
+     "k",
+     "a"
+    ],
+    "t0": 4.44,
+    "t1": 4.56
+   },
+   {
+    "technique": "falsetto",
+    "word": 12,
+    "phonemes": [
+     "b"
+    ],
+    "t0": 4.56,
+    "t1": 4.64
+   },
+   {
+    "technique": "falsetto",
+    "word": 13,
+    "phonemes": [
+     "k",
+     "o"
+    ],
+    "t0": 4.86,
+    "t1": 5.0
+   },
+   {
+    "technique": "falsetto",
+    "word": 24,
+    "phonemes": [
+     "a",
+     "m"
+    ],
+    "t0": 7.88,
+    "t1": 8.0
+   },
+   {
+    "technique": "glissando",
+    "word": 27,
+    "phonemes": [
+     "u"
+    ],
+    "t0": 9.12,
+    "t1": 10.02
+   },
+   {
+    "technique": "falsetto",
+    "word": 31,
+    "phonemes": [
+     "tʰ"
+    ],
+    "t0": 11.96,
+    "t1": 12.04
+   },
+   {
+    "technique": "falsetto",
+    "word": 36,
+    "phonemes": [
+     "a"
+    ],
+    "t0": 13.18,
+    "t1": 13.3
+   },
+   {
+    "technique": "falsetto",
+    "word": 37,
+    "phonemes": [
+     "s",
+     "o",
+     "k"
+    ],
+    "t0": 13.3,
+    "t1": 13.56
+   },
+   {
+    "technique": "falsetto",
+    "word": 46,
+    "phonemes": [
+     "m",
+     "j",
+     "o"
+    ],
+    "t0": 15.82,
+    "t1": 16.14
+   },
+   {
+    "technique": "falsetto",
+    "word": 47,
+    "phonemes": [
+     "h",
+     "a",
+     "n"
+    ],
+    "t0": 16.14,
+    "t1": 16.5
+   },
+   {
+    "technique": "falsetto",
+    "word": 48,
+    "phonemes": [
+     "ɕ",
+     "i",
+     "m"
+    ],
+    "t0": 16.5,
+    "t1": 16.76
+   },
+   {
+    "technique": "falsetto",
+    "word": 49,
+    "phonemes": [
+     "ɾ",
+     "i"
+    ],
+    "t0": 16.76,
+    "t1": 16.92
+   },
+   {
+    "technique": "falsetto",
+    "word": 50,
+    "phonemes": [
+     "ɾ",
+     "ɯ",
+     "l"
+    ],
+    "t0": 16.92,
+    "t1": 17.28
+   },
+   {
+    "technique": "falsetto",
+    "word": 52,
+    "phonemes": [
+     "a",
+     "l"
+    ],
+    "t0": 17.92,
+    "t1": 18.3
+   },
+   {
+    "technique": "falsetto",
+    "word": 55,
+    "phonemes": [
+     "u"
+    ],
+    "t0": 19.32,
+    "t1": 20.1
+   },
+   {
+    "technique": "glissando",
+    "word": 55,
+    "phonemes": [
+     "u"
+    ],
+    "t0": 19.32,
+    "t1": 20.1
+   }
+  ],
+  "license": {
+   "name": "CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "source": "https://huggingface.co/datasets/AaronZ345/GTSinger",
+   "citation": "Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832"
+  }
+ }
+}

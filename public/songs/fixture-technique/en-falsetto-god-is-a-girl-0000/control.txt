@@ -1,0 +1,15 @@
+#TITLE:god is a girl
+#ARTIST:EN-Alto-1
+#LANGUAGE:English
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger falsetto control take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 368 126 0 remembering
+: 494 41 2 ~
+: 535 30 3 ~
+: 565 75 0 me
+: 675 136 3 discover
+: 811 20 5 ~
+: 831 29 3 and
+: 860 79 2 see
+E

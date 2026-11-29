@@ -1,0 +1,47 @@
+#TITLE:안부
+#ARTIST:KO-Soprano-1
+#LANGUAGE:Korean
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger breathy technique take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 124 39 6 우
+: 163 6 7 ~
+: 169 41 9 리
+: 210 9 9 ~
+: 219 31 11 웃
+: 304 14 11 던
+: 318 8 11 추
+: 326 54 12 억
+: 380 31 6 속
+: 411 15 8 ~
+: 426 36 8 ~
+: 462 63 6 에
+: 558 61 4 점
+: 619 8 6 ~
+: 627 10 5 점
+: 637 25 5 물
+: 662 7 6 ~
+- 669
+: 747 100 8 들
+- 847
+: 908 34 6 어
+: 942 20 6 가
+: 962 29 6 은
+: 991 21 9 미
+: 1024 36 6 소
+: 1060 26 4 를
+: 1140 12 5 ~
+: 1152 24 6 ~
+: 1176 17 5 ~
+: 1193 127 6 죠
+- 1320
+: 1806 18 5 내
+: 1824 11 6 나
+: 1835 46 6 ~
+: 1881 50 8 뿐
+: 1931 23 8 ~
+: 1954 44 5 인
+: 1998 48 3 기
+- 2046
+: 2198 21 5 적
+E

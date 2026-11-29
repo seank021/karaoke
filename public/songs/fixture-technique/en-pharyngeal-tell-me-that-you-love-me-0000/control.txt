@@ -1,0 +1,12 @@
+#TITLE:tell me that you love me
+#ARTIST:EN-Alto-1
+#LANGUAGE:English
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger pharyngeal control take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 406 82 -2 waking
+: 488 40 3 ~
+: 528 36 -1 up
+: 564 81 -2 beside
+: 645 147 -4 yourself
+E

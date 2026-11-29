@@ -1,0 +1,47 @@
+#TITLE:celebrity
+#ARTIST:KO-Soprano-1
+#LANGUAGE:Korean
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger pharyngeal technique take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 106 9 9 ~
+: 115 31 9 잊
+- 146
+: 250 12 10 ~
+: 262 48 9 흐
+: 310 70 9 린
+: 398 11 -4 ~
+: 409 51 9 어
+: 460 20 10 둠
+: 480 56 10 사
+: 536 46 12 이
+: 632 24 10 왼
+: 672 28 12 손
+: 700 19 12 으
+: 751 5 12 ~
+: 756 16 9 로
+- 772
+: 922 23 9 별
+: 981 14 5 ~
+: 995 34 5 하
+: 1029 72 3 나
+- 1101
+: 1327 33 10 유
+: 1360 38 10 함
+: 1398 28 9 이
+- 1426
+: 1537 13 9 마
+: 1550 42 10 나
+: 1592 29 12 아
+: 1621 8 11 ~
+: 1683 37 10 름
+: 1720 19 10 다
+: 1739 11 12 ~
+: 1750 20 12 운
+: 1770 12 12 ~
+: 1782 28 2 지
+: 1810 60 2 말
+: 1870 45 2 야
+: 1915 14 3 ~
+: 1929 13 1 ~
+E

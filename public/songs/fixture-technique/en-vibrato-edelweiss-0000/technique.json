@@ -1,0 +1,253 @@
+{
+ "technique": {
+  "schema": "karaoke-technique",
+  "version": 1,
+  "take": {
+   "id": "en-vibrato-edelweiss-0000/technique",
+   "songId": "en-edelweiss",
+   "title": "edelweiss",
+   "clip": "0000",
+   "singer": "EN-Alto-1",
+   "language": "English",
+   "technique": "vibrato",
+   "group": "technique",
+   "style": {
+    "singingMethod": "pop",
+    "pace": "moderate",
+    "range": "medium",
+    "emotion": "sad"
+   },
+   "duration": 8.758
+  },
+  "pair": {
+   "role": "technique",
+   "partner": {
+    "id": "en-vibrato-edelweiss-0000/control",
+    "txt": "control.txt",
+    "json": "control.json"
+   }
+  },
+  "words": [
+   {
+    "text": "<SP>",
+    "t0": 0.0,
+    "t1": 1.7,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 0.0,
+      "t1": 1.7
+     }
+    ]
+   },
+   {
+    "text": "edelweiss",
+    "t0": 1.7,
+    "t1": 4.87,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "EY1",
+      "t0": 1.7,
+      "t1": 1.74
+     },
+     {
+      "text": "D",
+      "t0": 1.74,
+      "t1": 1.77
+     },
+     {
+      "text": "AH0",
+      "t0": 1.77,
+      "t1": 3.01
+     },
+     {
+      "text": "L",
+      "t0": 3.01,
+      "t1": 3.61
+     },
+     {
+      "text": "V",
+      "t0": 3.61,
+      "t1": 3.64
+     },
+     {
+      "text": "AY2",
+      "t0": 3.64,
+      "t1": 4.68
+     },
+     {
+      "text": "S",
+      "t0": 4.68,
+      "t1": 4.87
+     }
+    ]
+   },
+   {
+    "text": "<AP>",
+    "t0": 4.87,
+    "t1": 5.312,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<AP>",
+      "t0": 4.87,
+      "t1": 5.312
+     }
+    ]
+   },
+   {
+    "text": "edelweiss",
+    "t0": 5.312,
+    "t1": 8.323,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "EY1",
+      "t0": 5.312,
+      "t1": 6.333
+     },
+     {
+      "text": "D",
+      "t0": 6.333,
+      "t1": 6.494
+     },
+     {
+      "text": "AH0",
+      "t0": 6.494,
+      "t1": 6.604
+     },
+     {
+      "text": "L",
+      "t0": 6.604,
+      "t1": 7.083
+     },
+     {
+      "text": "V",
+      "t0": 7.083,
+      "t1": 7.114
+     },
+     {
+      "text": "AY2",
+      "t0": 7.114,
+      "t1": 8.094
+     },
+     {
+      "text": "S",
+      "t0": 8.094,
+      "t1": 8.323
+     }
+    ]
+   },
+   {
+    "text": "<AP>",
+    "t0": 8.323,
+    "t1": 8.758,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<AP>",
+      "t0": 8.323,
+      "t1": 8.758
+     }
+    ]
+   }
+  ],
+  "spans": [
+   {
+    "technique": "mixed_voice",
+    "word": 1,
+    "phonemes": [
+     "EY1",
+     "D",
+     "AH0",
+     "L",
+     "V",
+     "AY2",
+     "S"
+    ],
+    "t0": 1.7,
+    "t1": 4.87
+   },
+   {
+    "technique": "vibrato",
+    "word": 1,
+    "phonemes": [
+     "EY1",
+     "D",
+     "AH0",
+     "L",
+     "V",
+     "AY2",
+     "S"
+    ],
+    "t0": 1.7,
+    "t1": 4.87
+   },
+   {
+    "technique": "glissando",
+    "word": 1,
+    "phonemes": [
+     "AH0"
+    ],
+    "t0": 1.77,
+    "t1": 3.01
+   },
+   {
+    "technique": "glissando",
+    "word": 3,
+    "phonemes": [
+     "EY1"
+    ],
+    "t0": 5.312,
+    "t1": 6.333
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 3,
+    "phonemes": [
+     "EY1",
+     "D",
+     "AH0",
+     "L",
+     "V",
+     "AY2",
+     "S"
+    ],
+    "t0": 5.312,
+    "t1": 8.323
+   },
+   {
+    "technique": "vibrato",
+    "word": 3,
+    "phonemes": [
+     "EY1",
+     "D",
+     "AH0",
+     "L",
+     "V",
+     "AY2",
+     "S"
+    ],
+    "t0": 5.312,
+    "t1": 8.323
+   },
+   {
+    "technique": "glissando",
+    "word": 3,
+    "phonemes": [
+     "L"
+    ],
+    "t0": 6.604,
+    "t1": 7.083
+   }
+  ],
+  "license": {
+   "name": "CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "source": "https://huggingface.co/datasets/AaronZ345/GTSinger",
+   "citation": "Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832"
+  }
+ }
+}

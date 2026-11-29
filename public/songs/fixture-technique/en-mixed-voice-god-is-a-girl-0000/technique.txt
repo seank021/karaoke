@@ -1,0 +1,15 @@
+#TITLE:god is a girl
+#ARTIST:EN-Alto-1
+#LANGUAGE:English
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger mixed_voice technique take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 205 127 0 remembering
+: 332 39 2 ~
+: 371 30 3 ~
+: 401 83 0 me
+: 531 143 3 discover
+: 674 26 5 ~
+: 700 36 3 and
+: 736 77 2 see
+E

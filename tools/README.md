@@ -4,18 +4,21 @@ Scripts that turn the [GTSinger](https://huggingface.co/datasets/AaronZ345/GTSin
 (Zhang et al., NeurIPS 2024 Datasets & Benchmarks) into files the app already loads: an UltraStar
 `.txt` chart per take plus a sidecar JSON with technique data. Python 3.10+, standard library only.
 
-## License: keep the data local
+## License
 
 GTSinger is licensed **CC BY-NC-SA 4.0** (non-commercial, attribution, share-alike), and the songs
-are real recordings of existing songs. Raw downloads (`tools/data/`) and converted charts
-(`public/songs/gtsinger/`) are listed in `.gitignore`. **Do not commit them or remove those entries.**
-Only the scripts, tests and this schema are committed. No audio is downloaded.
+are real recordings of existing songs. A converted subset (one clip per song, 12 pairs, no audio) is
+committed in `public/songs/fixture-technique/` with a `LICENSE.md` that carries the attribution and
+the share-alike terms for those files. Anything else you download or convert goes to `tools/data/`
+and `public/songs/gtsinger/`, which are gitignored: **do not commit them.** To add pairs to the
+committed fixtures, run the converter with `--out public/songs/fixture-technique` and keep the
+`LICENSE.md` there. No audio is downloaded.
 
 ## Usage
 
 ```bash
 python3 tools/gtsinger_fetch.py --languages Korean,English --clips 1   # text files only, ~2 MB
-python3 tools/gtsinger_convert.py                                      # writes public/songs/gtsinger/
+python3 tools/gtsinger_convert.py                                      # writes public/songs/gtsinger/ (gitignored)
 python3 -m unittest discover -s tools/tests                            # converter tests
 ```
 
@@ -36,7 +39,7 @@ python3 -m unittest discover -s tools/tests                            # convert
 ## Output
 
 ```
-public/songs/gtsinger/
+<out>/
   index.json                      manifest: every pair, with file paths and MusicXML match ratios
   <pair-id>/control.txt|json      natural-singing take
   <pair-id>/technique.txt|json    technique take

@@ -41,16 +41,16 @@ python3 -m http.server 5180
 
 > 마이크는 `localhost`나 `https` 주소에서만 켜집니다. 다른 기기에서 접속하려면 https가 필요합니다.
 
-### 기법 데이터 (GTSinger, 선택)
+### 기법 데이터 (GTSinger)
 
-`/technique` 작업은 [GTSinger](https://huggingface.co/datasets/AaronZ345/GTSinger)(CC BY-NC-SA 4.0)의 실제 노래 녹음 데이터를 사용합니다. 데이터는 **저장소에 포함되어 있지 않습니다**. 원본 다운로드(`tools/data/`)와 변환된 차트(`public/songs/gtsinger/`)는 gitignore 대상이므로 각자 로컬에서 생성합니다. 커밋하지 마세요. Python 3.10 이상과 인터넷 연결이 필요하며, 오디오는 다운로드하지 않습니다.
+`/technique` 작업은 [GTSinger](https://huggingface.co/datasets/AaronZ345/GTSinger)(CC BY-NC-SA 4.0)의 실제 노래 녹음 데이터를 사용합니다. 변환된 일부 데이터가 `public/songs/fixture-technique/`에 포함되어 있어(대조/기법 쌍 12개, 한국어와 영어의 6가지 기법 전부, 텍스트만, 라이선스와 출처는 `LICENSE.md`) 별도 설정 없이 사용할 수 있습니다. 더 많은 클립을 로컬에서 변환하려면 Python 3.10 이상과 인터넷 연결이 필요하며, 오디오는 다운로드하지 않습니다.
 
 ```bash
-python3 tools/gtsinger_fetch.py --languages Korean,English --clips 1   # 텍스트 파일 약 2 MB
-python3 tools/gtsinger_convert.py                                      # public/songs/gtsinger/ 에 생성
+python3 tools/gtsinger_fetch.py --languages Korean,English --clips 3   # 텍스트 파일을 tools/data/ 에 저장 (gitignore)
+python3 tools/gtsinger_convert.py                                      # public/songs/gtsinger/ 에 생성 (gitignore)
 ```
 
-옵션, 변환 규칙, 사이드카 형식은 [`tools/README.md`](tools/README.md)를 참고하세요.
+`tools/data/`와 `public/songs/gtsinger/`의 내용은 커밋하지 마세요. 옵션, 변환 규칙, 사이드카 형식은 [`tools/README.md`](tools/README.md)를 참고하세요.
 
 ---
 

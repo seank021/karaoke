@@ -1,0 +1,331 @@
+{
+ "technique": {
+  "schema": "karaoke-technique",
+  "version": 1,
+  "take": {
+   "id": "en-falsetto-god-is-a-girl-0000/technique",
+   "songId": "en-god-is-a-girl",
+   "title": "god is a girl",
+   "clip": "0000",
+   "singer": "EN-Alto-1",
+   "language": "English",
+   "technique": "falsetto",
+   "group": "technique",
+   "style": {
+    "singingMethod": "pop",
+    "pace": "fast",
+    "range": "high",
+    "emotion": "sad"
+   },
+   "duration": 6.85
+  },
+  "pair": {
+   "role": "technique",
+   "partner": {
+    "id": "en-falsetto-god-is-a-girl-0000/control",
+    "txt": "control.txt",
+    "json": "control.json"
+   }
+  },
+  "words": [
+   {
+    "text": "<SP>",
+    "t0": 0.0,
+    "t1": 0.35,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 0.0,
+      "t1": 0.35
+     }
+    ]
+   },
+   {
+    "text": "remembering",
+    "t0": 0.35,
+    "t1": 2.347,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "R",
+      "t0": 0.35,
+      "t1": 0.45
+     },
+     {
+      "text": "IY0",
+      "t0": 0.45,
+      "t1": 0.68
+     },
+     {
+      "text": "M",
+      "t0": 0.68,
+      "t1": 0.82
+     },
+     {
+      "text": "EH1",
+      "t0": 0.82,
+      "t1": 1.38
+     },
+     {
+      "text": "M",
+      "t0": 1.38,
+      "t1": 1.53
+     },
+     {
+      "text": "B",
+      "t0": 1.53,
+      "t1": 1.63
+     },
+     {
+      "text": "ER0",
+      "t0": 1.63,
+      "t1": 2.07
+     },
+     {
+      "text": "IH0",
+      "t0": 2.07,
+      "t1": 2.28
+     },
+     {
+      "text": "NG",
+      "t0": 2.28,
+      "t1": 2.347
+     }
+    ]
+   },
+   {
+    "text": "me",
+    "t0": 2.347,
+    "t1": 3.202,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "M",
+      "t0": 2.347,
+      "t1": 2.482
+     },
+     {
+      "text": "IY1",
+      "t0": 2.482,
+      "t1": 3.202
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 3.202,
+    "t1": 3.522,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 3.202,
+      "t1": 3.522
+     }
+    ]
+   },
+   {
+    "text": "discover",
+    "t0": 3.522,
+    "t1": 5.152,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "D",
+      "t0": 3.522,
+      "t1": 3.622
+     },
+     {
+      "text": "IH0",
+      "t0": 3.622,
+      "t1": 3.802
+     },
+     {
+      "text": "S",
+      "t0": 3.802,
+      "t1": 3.912
+     },
+     {
+      "text": "K",
+      "t0": 3.912,
+      "t1": 4.022
+     },
+     {
+      "text": "AH1",
+      "t0": 4.022,
+      "t1": 4.702
+     },
+     {
+      "text": "V",
+      "t0": 4.702,
+      "t1": 4.792
+     },
+     {
+      "text": "ER0",
+      "t0": 4.792,
+      "t1": 5.152
+     }
+    ]
+   },
+   {
+    "text": "<AP>",
+    "t0": 5.152,
+    "t1": 5.284,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<AP>",
+      "t0": 5.152,
+      "t1": 5.284
+     }
+    ]
+   },
+   {
+    "text": "and",
+    "t0": 5.284,
+    "t1": 5.494,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AE1",
+      "t0": 5.284,
+      "t1": 5.354
+     },
+     {
+      "text": "N",
+      "t0": 5.354,
+      "t1": 5.424
+     },
+     {
+      "text": "D",
+      "t0": 5.424,
+      "t1": 5.494
+     }
+    ]
+   },
+   {
+    "text": "see",
+    "t0": 5.494,
+    "t1": 6.343,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "S",
+      "t0": 5.494,
+      "t1": 5.704
+     },
+     {
+      "text": "IY1",
+      "t0": 5.704,
+      "t1": 6.343
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 6.343,
+    "t1": 6.85,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 6.343,
+      "t1": 6.85
+     }
+    ]
+   }
+  ],
+  "spans": [
+   {
+    "technique": "falsetto",
+    "word": 1,
+    "phonemes": [
+     "R",
+     "IY0",
+     "M",
+     "EH1",
+     "M",
+     "B",
+     "ER0",
+     "IH0",
+     "NG"
+    ],
+    "t0": 0.35,
+    "t1": 2.347
+   },
+   {
+    "technique": "glissando",
+    "word": 1,
+    "phonemes": [
+     "B",
+     "ER0"
+    ],
+    "t0": 1.53,
+    "t1": 2.07
+   },
+   {
+    "technique": "falsetto",
+    "word": 2,
+    "phonemes": [
+     "M",
+     "IY1"
+    ],
+    "t0": 2.347,
+    "t1": 3.202
+   },
+   {
+    "technique": "falsetto",
+    "word": 4,
+    "phonemes": [
+     "D",
+     "IH0",
+     "S",
+     "K",
+     "AH1",
+     "V",
+     "ER0"
+    ],
+    "t0": 3.522,
+    "t1": 5.152
+   },
+   {
+    "technique": "glissando",
+    "word": 4,
+    "phonemes": [
+     "V",
+     "ER0"
+    ],
+    "t0": 4.702,
+    "t1": 5.152
+   },
+   {
+    "technique": "falsetto",
+    "word": 6,
+    "phonemes": [
+     "AE1",
+     "N",
+     "D"
+    ],
+    "t0": 5.284,
+    "t1": 5.494
+   },
+   {
+    "technique": "falsetto",
+    "word": 7,
+    "phonemes": [
+     "S",
+     "IY1"
+    ],
+    "t0": 5.494,
+    "t1": 6.343
+   }
+  ],
+  "license": {
+   "name": "CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "source": "https://huggingface.co/datasets/AaronZ345/GTSinger",
+   "citation": "Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832"
+  }
+ }
+}

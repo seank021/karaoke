@@ -1,0 +1,34 @@
+#TITLE:도망가자
+#ARTIST:KO-Soprano-1
+#LANGUAGE:Korean
+#BPM:1500
+#GAP:0
+#COMMENT:GTSinger vibrato technique take, clip 0000. CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832. Converted; not for redistribution outside the license.
+: 95 10 -9 도
+- 105
+: 633 37 1 든
+: 670 20 2 가
+: 690 40 2 야
+: 730 50 2 할
+: 780 30 2 것
+: 810 33 2 만
+: 843 28 3 ~
+: 882 19 -5 같
+: 919 11 -5 ~
+: 930 148 -5 아
+- 1078
+: 1156 54 -1 ~
+: 1210 51 -1 넌
+: 1320 30 2 금
+: 1350 40 2 이
+: 1390 30 2 라
+: 1420 70 2 도
+: 1490 28 2 울
+: 1518 25 4 ~
+: 1554 24 -5 것
+: 1604 56 -5 같
+: 1660 97 -5 아
+- 1757
+: 1934 61 -3 찮
+: 1995 148 -3 아
+E

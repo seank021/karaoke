@@ -1,0 +1,242 @@
+{
+ "technique": {
+  "schema": "karaoke-technique",
+  "version": 1,
+  "take": {
+   "id": "en-pharyngeal-tell-me-that-you-love-me-0000/control",
+   "songId": "en-tell-me-that-you-love-me",
+   "title": "tell me that you love me",
+   "clip": "0000",
+   "singer": "EN-Alto-1",
+   "language": "English",
+   "technique": "pharyngeal",
+   "group": "control",
+   "style": {
+    "singingMethod": "pop",
+    "pace": "fast",
+    "range": "medium",
+    "emotion": "sad"
+   },
+   "duration": 9.475
+  },
+  "pair": {
+   "role": "control",
+   "partner": {
+    "id": "en-pharyngeal-tell-me-that-you-love-me-0000/technique",
+    "txt": "technique.txt",
+    "json": "technique.json"
+   }
+  },
+  "words": [
+   {
+    "text": "<SP>",
+    "t0": 0.0,
+    "t1": 4.06,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 0.0,
+      "t1": 4.06
+     }
+    ]
+   },
+   {
+    "text": "waking",
+    "t0": 4.06,
+    "t1": 5.282,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "W",
+      "t0": 4.06,
+      "t1": 4.25
+     },
+     {
+      "text": "EY1",
+      "t0": 4.25,
+      "t1": 4.57
+     },
+     {
+      "text": "K",
+      "t0": 4.57,
+      "t1": 4.71
+     },
+     {
+      "text": "IH0",
+      "t0": 4.71,
+      "t1": 5.11
+     },
+     {
+      "text": "NG",
+      "t0": 5.11,
+      "t1": 5.282
+     }
+    ]
+   },
+   {
+    "text": "up",
+    "t0": 5.282,
+    "t1": 5.643,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AH1",
+      "t0": 5.282,
+      "t1": 5.473
+     },
+     {
+      "text": "P",
+      "t0": 5.473,
+      "t1": 5.643
+     }
+    ]
+   },
+   {
+    "text": "beside",
+    "t0": 5.643,
+    "t1": 6.452,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "B",
+      "t0": 5.643,
+      "t1": 5.692
+     },
+     {
+      "text": "IH0",
+      "t0": 5.692,
+      "t1": 5.942
+     },
+     {
+      "text": "S",
+      "t0": 5.942,
+      "t1": 6.173
+     },
+     {
+      "text": "AY1",
+      "t0": 6.173,
+      "t1": 6.452
+     }
+    ]
+   },
+   {
+    "text": "yourself",
+    "t0": 6.452,
+    "t1": 7.923,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "Y",
+      "t0": 6.452,
+      "t1": 6.652
+     },
+     {
+      "text": "ER0",
+      "t0": 6.652,
+      "t1": 6.902
+     },
+     {
+      "text": "S",
+      "t0": 6.902,
+      "t1": 7.103
+     },
+     {
+      "text": "EH1",
+      "t0": 7.103,
+      "t1": 7.532
+     },
+     {
+      "text": "L",
+      "t0": 7.532,
+      "t1": 7.753
+     },
+     {
+      "text": "F",
+      "t0": 7.753,
+      "t1": 7.923
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 7.923,
+    "t1": 9.475,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 7.923,
+      "t1": 9.475
+     }
+    ]
+   }
+  ],
+  "spans": [
+   {
+    "technique": "mixed_voice",
+    "word": 1,
+    "phonemes": [
+     "W",
+     "EY1",
+     "K",
+     "IH0",
+     "NG"
+    ],
+    "t0": 4.06,
+    "t1": 5.282
+   },
+   {
+    "technique": "glissando",
+    "word": 1,
+    "phonemes": [
+     "IH0"
+    ],
+    "t0": 4.71,
+    "t1": 5.11
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 2,
+    "phonemes": [
+     "AH1",
+     "P"
+    ],
+    "t0": 5.282,
+    "t1": 5.643
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 3,
+    "phonemes": [
+     "B",
+     "IH0",
+     "S",
+     "AY1"
+    ],
+    "t0": 5.643,
+    "t1": 6.452
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 4,
+    "phonemes": [
+     "Y",
+     "ER0",
+     "S",
+     "EH1",
+     "L",
+     "F"
+    ],
+    "t0": 6.452,
+    "t1": 7.923
+   }
+  ],
+  "license": {
+   "name": "CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "source": "https://huggingface.co/datasets/AaronZ345/GTSinger",
+   "citation": "Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832"
+  }
+ }
+}

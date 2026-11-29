@@ -1,0 +1,265 @@
+{
+ "technique": {
+  "schema": "karaoke-technique",
+  "version": 1,
+  "take": {
+   "id": "en-mixed-voice-god-is-a-girl-0000/control",
+   "songId": "en-god-is-a-girl",
+   "title": "god is a girl",
+   "clip": "0000",
+   "singer": "EN-Alto-1",
+   "language": "English",
+   "technique": "mixed_voice",
+   "group": "control",
+   "style": {
+    "singingMethod": "pop",
+    "pace": "fast",
+    "range": "medium",
+    "emotion": "sad"
+   },
+   "duration": 9.769
+  },
+  "pair": {
+   "role": "control",
+   "partner": {
+    "id": "en-mixed-voice-god-is-a-girl-0000/technique",
+    "txt": "technique.txt",
+    "json": "technique.json"
+   }
+  },
+  "words": [
+   {
+    "text": "<SP>",
+    "t0": 0.0,
+    "t1": 3.68,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 0.0,
+      "t1": 3.68
+     }
+    ]
+   },
+   {
+    "text": "remembering",
+    "t0": 3.68,
+    "t1": 5.651,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "R",
+      "t0": 3.68,
+      "t1": 3.8
+     },
+     {
+      "text": "IY0",
+      "t0": 3.8,
+      "t1": 4.03
+     },
+     {
+      "text": "M",
+      "t0": 4.03,
+      "t1": 4.16
+     },
+     {
+      "text": "EH1",
+      "t0": 4.16,
+      "t1": 4.76
+     },
+     {
+      "text": "M",
+      "t0": 4.76,
+      "t1": 4.89
+     },
+     {
+      "text": "B",
+      "t0": 4.89,
+      "t1": 4.94
+     },
+     {
+      "text": "ER0",
+      "t0": 4.94,
+      "t1": 5.39
+     },
+     {
+      "text": "IH0",
+      "t0": 5.39,
+      "t1": 5.59
+     },
+     {
+      "text": "NG",
+      "t0": 5.59,
+      "t1": 5.651
+     }
+    ]
+   },
+   {
+    "text": "me",
+    "t0": 5.651,
+    "t1": 6.403,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "M",
+      "t0": 5.651,
+      "t1": 5.791
+     },
+     {
+      "text": "IY1",
+      "t0": 5.791,
+      "t1": 6.403
+     }
+    ]
+   },
+   {
+    "text": "<SP>",
+    "t0": 6.403,
+    "t1": 6.753,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<SP>",
+      "t0": 6.403,
+      "t1": 6.753
+     }
+    ]
+   },
+   {
+    "text": "discover",
+    "t0": 6.753,
+    "t1": 8.315,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "D",
+      "t0": 6.753,
+      "t1": 6.803
+     },
+     {
+      "text": "IH0",
+      "t0": 6.803,
+      "t1": 7.023
+     },
+     {
+      "text": "S",
+      "t0": 7.023,
+      "t1": 7.093
+     },
+     {
+      "text": "K",
+      "t0": 7.093,
+      "t1": 7.183
+     },
+     {
+      "text": "AH1",
+      "t0": 7.183,
+      "t1": 7.833
+     },
+     {
+      "text": "V",
+      "t0": 7.833,
+      "t1": 7.923
+     },
+     {
+      "text": "ER0",
+      "t0": 7.923,
+      "t1": 8.315
+     }
+    ]
+   },
+   {
+    "text": "and",
+    "t0": 8.315,
+    "t1": 8.605,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "AE1",
+      "t0": 8.315,
+      "t1": 8.484
+     },
+     {
+      "text": "N",
+      "t0": 8.484,
+      "t1": 8.542
+     },
+     {
+      "text": "D",
+      "t0": 8.542,
+      "t1": 8.605
+     }
+    ]
+   },
+   {
+    "text": "see",
+    "t0": 8.605,
+    "t1": 9.387,
+    "silence": false,
+    "phonemes": [
+     {
+      "text": "S",
+      "t0": 8.605,
+      "t1": 8.764
+     },
+     {
+      "text": "IY1",
+      "t0": 8.764,
+      "t1": 9.387
+     }
+    ]
+   },
+   {
+    "text": "<AP>",
+    "t0": 9.387,
+    "t1": 9.769,
+    "silence": true,
+    "phonemes": [
+     {
+      "text": "<AP>",
+      "t0": 9.387,
+      "t1": 9.769
+     }
+    ]
+   }
+  ],
+  "spans": [
+   {
+    "technique": "glissando",
+    "word": 1,
+    "phonemes": [
+     "ER0",
+     "IH0"
+    ],
+    "t0": 4.94,
+    "t1": 5.59
+   },
+   {
+    "technique": "glissando",
+    "word": 4,
+    "phonemes": [
+     "ER0"
+    ],
+    "t0": 7.923,
+    "t1": 8.315
+   },
+   {
+    "technique": "mixed_voice",
+    "word": 5,
+    "phonemes": [
+     "AE1",
+     "N",
+     "D"
+    ],
+    "t0": 8.315,
+    "t1": 8.605
+   }
+  ],
+  "license": {
+   "name": "CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "source": "https://huggingface.co/datasets/AaronZ345/GTSinger",
+   "citation": "Zhang et al., GTSinger, NeurIPS 2024 Datasets & Benchmarks, arXiv:2409.13832"
+  }
+ }
+}
