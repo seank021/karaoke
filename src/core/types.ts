@@ -26,6 +26,61 @@ export interface Part {
   notes: Note[];
 }
 
+export type TechniqueName =
+  | "mixed_voice"
+  | "falsetto"
+  | "breathy"
+  | "pharyngeal"
+  | "vibrato"
+  | "glissando";
+
+export interface TechniquePhoneme {
+  text: string;
+  t0: number;
+  t1: number;
+}
+
+export interface TechniqueWord {
+  text: string;
+  t0: number;
+  t1: number;
+  silence: boolean;
+  phonemes: TechniquePhoneme[];
+}
+
+/** One run of consecutive phonemes of a word that carry the same technique label. */
+export interface TechniqueSpan {
+  technique: TechniqueName;
+  word: number; // index into TechniqueData.words
+  phonemes: string[];
+  t0: number;
+  t1: number;
+}
+
+/** Technique data from the sidecar JSON (docs/technique-sidecar.md, version 1). */
+export interface TechniqueData {
+  version: 1;
+  take: {
+    id: string;
+    songId: string;
+    title: string;
+    clip: string;
+    singer: string;
+    language: string;
+    technique: TechniqueName; // technique this pair demonstrates
+    group: "control" | "technique";
+    style: { singingMethod: string; pace: string; range: string; emotion: string };
+    duration: number;
+  };
+  pair: {
+    role: "control" | "technique";
+    partner: { id: string; txt: string; json: string };
+  };
+  words: TechniqueWord[];
+  spans: TechniqueSpan[];
+  license?: { name: string; url: string; source: string; citation: string };
+}
+
 export interface Song {
   header: Record<string, string>;
   title: string;
@@ -39,6 +94,7 @@ export interface Song {
   notes: Note[];
   duration: number;
   pitchContour?: { t: number; midi: number | null }[];
+  technique?: TechniqueData;
   annotations?: {
     chunks?: { id: string; label: string; t0: number; t1: number }[];
     riffs?: { id: string; label: string; t0: number; t1: number; chunkIds?: string[] }[];

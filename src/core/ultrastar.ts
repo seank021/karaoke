@@ -1,4 +1,12 @@
-import type { Note, Part, Song } from "@/core/types";
+import type {
+  Note,
+  Part,
+  Song,
+  TechniqueData,
+  TechniqueName,
+  TechniqueSpan,
+  TechniqueWord,
+} from "@/core/types";
 
 export function decodeSongText(bytes: Uint8Array | ArrayBuffer): string {
   const utf8 = new TextDecoder("utf-8").decode(bytes);
@@ -151,7 +159,86 @@ export function parseUltraStar(text: string): Song {
   };
 }
 
-export type SongSidecar = Pick<Song, "pitchContour" | "annotations">;
+export type SongSidecar = Pick<Song, "pitchContour" | "annotations" | "technique">;
+
+const TECHNIQUES: readonly string[] = [
+  "mixed_voice",
+  "falsetto",
+  "breathy",
+  "pharyngeal",
+  "vibrato",
+  "glissando",
+];
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+const isTime = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+const text = (value: unknown, fallback = ""): string =>
+  typeof value === "string" ? value : fallback;
+
+/** Returns undefined unless the value is a valid version-1 technique block. */
+export function parseTechnique(input: unknown): TechniqueData | undefined {
+  if (!isRecord(input) || input.version !== 1) return undefined;
+  const take = input.take;
+  const pair = input.pair;
+  if (!isRecord(take) || !isRecord(pair) || !isRecord(pair.partner)) return undefined;
+  if (typeof take.id !== "string" || !TECHNIQUES.includes(take.technique as string)) return undefined;
+  if (take.group !== "control" && take.group !== "technique") return undefined;
+  if (pair.role !== take.group) return undefined;
+  if (typeof pair.partner.id !== "string" || typeof pair.partner.txt !== "string" || typeof pair.partner.json !== "string") {
+    return undefined;
+  }
+  const style = isRecord(take.style) ? take.style : {};
+
+  const words: TechniqueWord[] = (Array.isArray(input.words) ? input.words : []).flatMap((entry) => {
+    if (!isRecord(entry) || typeof entry.text !== "string" || !isTime(entry.t0) || !isTime(entry.t1)) return [];
+    const phonemes = (Array.isArray(entry.phonemes) ? entry.phonemes : []).flatMap((ph) =>
+      isRecord(ph) && typeof ph.text === "string" && isTime(ph.t0) && isTime(ph.t1)
+        ? [{ text: ph.text, t0: ph.t0, t1: ph.t1 }]
+        : [],
+    );
+    return [{ text: entry.text, t0: entry.t0, t1: entry.t1, silence: entry.silence === true, phonemes }];
+  });
+  const spans: TechniqueSpan[] = (Array.isArray(input.spans) ? input.spans : []).flatMap((entry) => {
+    if (!isRecord(entry) || !TECHNIQUES.includes(entry.technique as string)) return [];
+    if (!isTime(entry.t0) || !isTime(entry.t1) || entry.t1 < entry.t0) return [];
+    if (typeof entry.word !== "number" || !Number.isInteger(entry.word)) return [];
+    const phonemes = Array.isArray(entry.phonemes) ? entry.phonemes.filter((p): p is string => typeof p === "string") : [];
+    return [{ technique: entry.technique as TechniqueName, word: entry.word, phonemes, t0: entry.t0, t1: entry.t1 }];
+  });
+
+  const license = isRecord(input.license)
+    ? { name: text(input.license.name), url: text(input.license.url), source: text(input.license.source), citation: text(input.license.citation) }
+    : undefined;
+  return {
+    version: 1,
+    take: {
+      id: take.id,
+      songId: text(take.songId),
+      title: text(take.title),
+      clip: text(take.clip),
+      singer: text(take.singer),
+      language: text(take.language),
+      technique: take.technique as TechniqueName,
+      group: take.group,
+      style: {
+        singingMethod: text(style.singingMethod),
+        pace: text(style.pace),
+        range: text(style.range),
+        emotion: text(style.emotion),
+      },
+      duration: isTime(take.duration) ? take.duration : 0,
+    },
+    pair: {
+      role: pair.role as "control" | "technique",
+      partner: { id: pair.partner.id, txt: pair.partner.txt, json: pair.partner.json },
+    },
+    words,
+    spans,
+    ...(license ? { license } : {}),
+  };
+}
 
 export function parseSidecar(json: unknown): SongSidecar {
   if (!json || typeof json !== "object" || Array.isArray(json)) return {};
@@ -193,6 +280,8 @@ export function parseSidecar(json: unknown): SongSidecar {
       ...(riffs ? { riffs } : {}),
     };
   }
+  const technique = parseTechnique(value.technique);
+  if (technique) result.technique = technique;
   return result;
 }
 
