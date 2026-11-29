@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { KaraokeSession } from "@/lib/session";
 import { renderResultImage } from "@/lib/render/resultImage";
+import type { MicTestOptions } from "@/lib/engine";
 import type { CalibrationOptions } from "@/lib/calibration";
 import { decodeSongText, parseUltraStar } from "@/lib/ultrastar";
 import {
@@ -133,6 +134,15 @@ export function useKaraoke() {
     [session],
   );
 
+  const testMic = useCallback(
+    (options: MicTestOptions) => session.testMic(options),
+    [session],
+  );
+  const recordMic = useCallback(
+    (seconds: number, signal?: AbortSignal) => session.recordMic(seconds, signal),
+    [session],
+  );
+
   const saveTake = useCallback(() => {
     const take = session.exportTake();
     if (!take) return;
@@ -185,6 +195,8 @@ export function useKaraoke() {
     loadFiles,
     startStop,
     calibrate,
+    testMic,
+    recordMic,
     saveTake,
     saveImage,
   };

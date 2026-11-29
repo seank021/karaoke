@@ -19,6 +19,15 @@ export type CopyKey =
   | "performanceGroup"
   | "mixGroup"
   | "calibrate"
+  | "testMic"
+  | "micTestTitle"
+  | "micTestBody"
+  | "micTestHearing"
+  | "micTestQuiet"
+  | "micTestRecord"
+  | "micTestRecording"
+  | "micTestPlaying"
+  | "micTestNote"
   | "calibrationIntroTitle"
   | "calibrationIntroBody"
   | "calibrationIntroNote"
@@ -68,6 +77,21 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   performanceGroup: { long: "Performance", short: "Performance" },
   mixGroup: { long: "Mix", short: "Mix" },
   calibrate: { long: "Calibrate", short: "Calibrate" },
+  testMic: { long: "Test mic", short: "Test mic" },
+  micTestTitle: { long: "Test your mic", short: "Test your mic" },
+  micTestBody: {
+    long: "Say something or sing a note. The bars should move and the note should appear.",
+    short: "Say something or sing a note. The bars should move and the note should appear.",
+  },
+  micTestHearing: { long: "We can hear you", short: "We can hear you" },
+  micTestQuiet: {
+    long: "Too quiet. Move closer to the mic or raise your input volume.",
+    short: "Too quiet. Move closer to the mic or raise your input volume.",
+  },
+  micTestRecord: { long: "Record 4 s & play back", short: "Record & play back" },
+  micTestRecording: { long: "Recording…", short: "Recording…" },
+  micTestPlaying: { long: "Playing back…", short: "Playing back…" },
+  micTestNote: { long: "Note", short: "Note" },
   calibrationIntroTitle: {
     long: "Calibrate mic delay",
     short: "Calibrate mic delay",

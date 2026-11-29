@@ -7,10 +7,12 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Mic, Settings2, Timer } from "lucide-react";
+import { AudioLines, Mic, Settings2, Timer } from "lucide-react";
 import { SongPicker } from "@/components/SongPicker";
 import { SettingsControls } from "@/components/SettingsControls";
 import { CalibrateDialog } from "@/components/CalibrateDialog";
+import { MicTestDialog } from "@/components/MicTestDialog";
+import type { MicTestOptions } from "@/lib/engine";
 import { t, variantFor } from "@/lib/copy";
 import type { CalibrationOptions } from "@/lib/calibration";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
@@ -27,12 +29,15 @@ export interface ControlBarProps {
   onSongChange(id: string): void;
   onLoadFiles(files: File[]): void;
   onCalibrate(options: CalibrationOptions): Promise<number | null>;
+  onTestMic(options: MicTestOptions): Promise<void>;
+  onRecordMic(seconds: number, signal?: AbortSignal): Promise<Blob>;
 }
 export function ControlBar(props: ControlBarProps) {
   const bp = useBreakpoint();
   const variant = variantFor(bp);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [calibrationOpen, setCalibrationOpen] = useState(false);
+  const [micTestOpen, setMicTestOpen] = useState(false);
   const start = (
     <Button className="h-11 min-w-24 sm:h-10" onClick={props.onStartStop}>
       {props.playing ? `■ ${t("stop", variant)}` : `▶ ${t("start", variant)}`}
@@ -75,6 +80,7 @@ export function ControlBar(props: ControlBarProps) {
       layout="stacked"
       playing={props.playing}
       onCalibrate={() => setCalibrationOpen(true)}
+      onTestMic={() => setMicTestOpen(true)}
     />
   );
   return (
@@ -92,6 +98,17 @@ export function ControlBar(props: ControlBarProps) {
             </div>
             <div className="min-w-0 max-w-xl flex-1">{desktopPicker}</div>
             <div className="ml-auto flex items-center gap-2">
+              {props.settings.inputMode === "mic" && (
+                <Button
+                  variant="ghost"
+                  className="h-10 px-3 text-muted-foreground"
+                  disabled={props.playing}
+                  onClick={() => setMicTestOpen(true)}
+                >
+                  <AudioLines className="size-4" />
+                  {t("testMic", variant)}
+                </Button>
+              )}
               {props.settings.inputMode === "mic" && (
                 <Button
                   variant="ghost"
@@ -120,6 +137,7 @@ export function ControlBar(props: ControlBarProps) {
             layout="toolbar"
             playing={props.playing}
             onCalibrate={() => setCalibrationOpen(true)}
+            onTestMic={() => setMicTestOpen(true)}
           />
         </header>
       ) : bp === "tablet" ? (
@@ -177,6 +195,13 @@ export function ControlBar(props: ControlBarProps) {
           </SheetContent>
         </Sheet>
       )}
+      <MicTestDialog
+        open={micTestOpen}
+        variant={variant}
+        onOpenChange={setMicTestOpen}
+        onTestMic={props.onTestMic}
+        onRecordMic={props.onRecordMic}
+      />
       <CalibrateDialog
         open={calibrationOpen}
         variant={variant}

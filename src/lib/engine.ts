@@ -1,10 +1,16 @@
-import { detectPitch, midiToHz } from "@/lib/pitch";
+import { detectPitch, isVoiced, midiToHz } from "@/lib/pitch";
 import {
   calibrateMicDelay,
   type CalibrationOptions,
 } from "@/lib/calibration";
 import { FFT } from "@/lib/theme";
 import type { InputMode, PitchResult, Song } from "@/lib/types";
+
+export interface MicTestOptions {
+  signal?: AbortSignal;
+  /** Called ~25x/s with the live input loudness (RMS) and detected pitch. */
+  onFrame(frame: { rms: number; freq: number | null; voiced: boolean }): void;
+}
 
 /** Web Audio wrapper: playback of backing + guide tone, mic / demo-singer input, pitch sampling. */
 export class AudioEngine {
@@ -83,6 +89,50 @@ export class AudioEngine {
     await this.useMic();
     if (!this.inputNode) return null;
     return calibrateMicDelay(ctx, this.inputNode, options);
+  }
+
+  /** Stream live level + pitch from the mic until the signal aborts. */
+  async testMic({ signal, onFrame }: MicTestOptions): Promise<void> {
+    const ctx = this.ensureCtx();
+    await ctx.resume();
+    await this.useMic();
+    await new Promise<void>((resolve) => {
+      const timer = setInterval(() => {
+        const r = this.readPitch();
+        if (r) onFrame({ rms: r.rms, freq: r.freq, voiced: isVoiced(r) });
+      }, 40);
+      const done = () => {
+        clearInterval(timer);
+        resolve();
+      };
+      if (signal?.aborted) done();
+      else signal?.addEventListener("abort", done, { once: true });
+    });
+  }
+
+  /** Record the mic (with the same processing as singing) for a few seconds. */
+  async recordMic(seconds: number, signal?: AbortSignal): Promise<Blob> {
+    await this.useMic();
+    const stream = this.micStream;
+    if (!stream) throw new Error("microphone not available");
+    return new Promise<Blob>((resolve, reject) => {
+      const recorder = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      recorder.onerror = () => reject(new Error("recording failed"));
+      recorder.onstop = () => {
+        clearTimeout(timer);
+        if (signal?.aborted) reject(new DOMException("Recording cancelled", "AbortError"));
+        else resolve(new Blob(chunks, { type: recorder.mimeType }));
+      };
+      const timer = setTimeout(() => recorder.state !== "inactive" && recorder.stop(), seconds * 1000);
+      signal?.addEventListener(
+        "abort",
+        () => recorder.state !== "inactive" && recorder.stop(),
+        { once: true },
+      );
+      recorder.start();
+    });
   }
 
   setInput(node: AudioNode | null): void {

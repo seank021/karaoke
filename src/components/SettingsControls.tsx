@@ -12,7 +12,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import type { Settings } from "@/lib/types";
 import { t, type Variant } from "@/lib/copy";
-import { Timer } from "lucide-react";
+import { AudioLines, Timer } from "lucide-react";
 export interface SettingsControlsProps {
   settings: Settings;
   onSettingsChange(patch: Partial<Settings>): void;
@@ -20,6 +20,7 @@ export interface SettingsControlsProps {
   layout: "inline" | "stacked" | "toolbar";
   playing: boolean;
   onCalibrate(): void;
+  onTestMic(): void;
 }
 export function SettingsControls({
   settings,
@@ -28,6 +29,7 @@ export function SettingsControls({
   layout,
   playing,
   onCalibrate,
+  onTestMic,
 }: SettingsControlsProps) {
   if (layout === "toolbar") {
     const toolbarSelect = (
@@ -222,6 +224,17 @@ export function SettingsControls({
           ],
           (value) =>
             onSettingsChange({ inputMode: value as Settings["inputMode"] }),
+        )}
+        {stacked && settings.inputMode === "mic" && (
+          <Button
+            variant="outline"
+            className="h-11 w-full sm:h-9"
+            disabled={playing}
+            onClick={onTestMic}
+          >
+            <AudioLines className="size-3.5" />
+            {t("testMic", variant)}
+          </Button>
         )}
         {stacked && settings.inputMode === "mic" && (
           <Button

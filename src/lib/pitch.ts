@@ -89,3 +89,7 @@ export function foldOctave(midi: number, target: number): number {
   while (target - folded > 6) folded += 12;
   return folded;
 }
+
+/** A frame counts as singing when the pitch is clear and loud enough. Shared by scoring and the mic test. */
+export const isVoiced = (r: PitchResult): boolean =>
+  r.freq != null && r.clarity > 0.8 && r.rms > 0.003;

@@ -33,6 +33,8 @@ export function KaraokeApp() {
         onSongChange={k.selectSong}
         onLoadFiles={k.loadFiles}
         onCalibrate={k.calibrate}
+        onTestMic={k.testMic}
+        onRecordMic={k.recordMic}
       />
 
       <main
