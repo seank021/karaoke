@@ -11,11 +11,11 @@ import {
   scoreSoFar,
   summarize,
 } from "@/core/scoring";
-import { FFT } from "@/lib/theme";
 import {
   DEFAULT_SETTINGS,
   type Detection,
   type NoteStat,
+  type PitchReading,
   type RenderState,
   type ResultData,
   type Settings,
@@ -36,6 +36,8 @@ export interface SessionCallbacks {
   onMicrophoneConnected?(): void;
   onMicrophoneDeviceFallback?(): void;
 }
+
+const PITCH_SMOOTHING_SAMPLES = 5;
 
 /** One karaoke run: owns the audio engine and the scoring state, driven by tick() per frame. */
 export class KaraokeSession {
@@ -203,74 +205,114 @@ export class KaraokeSession {
     }
   }
 
-  /** Call once per animation frame. Analyses the input and updates scoring + render state. */
+  private restartLoop(entry: SongEntry, rs: RenderState): void {
+    const loop = this.settings.loop;
+    this.restartingLoop = true;
+    this.trail = this.trail.filter((d) => d.t < loop.start);
+    for (const note of entry.song.notes) {
+      if (note.t1 < loop.start || note.t0 > loop.end) continue;
+      this.noteStats[note.idx] = { frames: 0, hits: 0, devSum: 0, devN: 0, segs: [] };
+    }
+    entry.song.lines.forEach((line, index) => {
+      if (line.some((note) => note.t1 >= loop.start && note.t0 <= loop.end)) {
+        this.lineDone.delete(index);
+      }
+    });
+    rs.trail = this.trail;
+    rs.popup = null;
+    void this.engine.restartPlayback(
+      entry.song,
+      this.playbackBuffer,
+      this.settings.inputMode,
+      { rate: this.settings.rate, from: loop.start },
+    ).finally(() => {
+      this.restartingLoop = false;
+    });
+  }
+
+  private processReading(
+    reading: PitchReading,
+    entry: SongEntry,
+    rs: RenderState,
+    now: number,
+  ): "continue" | "stop" | "loop" {
+    const td = this.engine.songTimeAt(reading.time) -
+      (this.settings.inputMode === "mic" ? this.settings.latency : 0);
+    const loop = this.settings.loop;
+    if (
+      this.engine.playing &&
+      loop.enabled &&
+      loop.end > loop.start &&
+      td >= loop.end
+    ) return "loop";
+
+    const voiced = isVoiced(reading, reading.noiseFloor ?? this.engine.noiseFloor);
+    let midi: number | null = null;
+    if (voiced && reading.freq != null) {
+      this.smooth.push(hzToMidi(reading.freq));
+      if (this.smooth.length > PITCH_SMOOTHING_SAMPLES) this.smooth.shift();
+      midi = [...this.smooth].sort((a, b) => a - b)[this.smooth.length >> 1];
+    } else this.smooth = [];
+
+    const notes = entry.song.notes;
+    const active = noteAt(notes, td);
+    const target = active && !active.free
+      ? active.midi
+      : nearestTarget(notes, td, this.lastTarget);
+    this.lastTarget = target;
+    const folded = midi == null
+      ? null
+      : this.settings.fold ? foldOctave(midi, target) : midi;
+    const diff = folded == null ? null : folded - target;
+    const det: Detection = {
+      t: td,
+      midi,
+      folded,
+      target,
+      diff,
+      active: active?.idx ?? -1,
+      rms: reading.rms,
+    };
+    rs.live = det;
+
+    if (!this.engine.playing) return "continue";
+    this.trail.push(det);
+    recordFrame(entry.song, this.noteStats, det, this.settings);
+    const popup = rateFinishedLines(entry.song, this.noteStats, this.lineDone, td, now);
+    if (popup) rs.popup = popup;
+    if (!loop.enabled && td > entry.song.duration + 1.2) {
+      this.stop(true);
+      return "stop";
+    }
+    return "continue";
+  }
+
+  /** Call once per animation frame. Drains fixed-rate readings, then updates render state. */
   tick(): void {
     const entry = this.entry;
     const rs = this.rs;
     if (!entry || !rs) return;
     const t = this.engine.now();
-    const loop = this.settings.loop;
-    const lag = FFT / 2 / this.engine.sampleRate +
-      (this.settings.inputMode === "mic" ? this.settings.latency : 0);
-    const td = t - lag;
-    if (this.engine.playing && loop.enabled && loop.end > loop.start && td >= loop.end && !this.restartingLoop) {
-      this.restartingLoop = true;
-      this.trail = this.trail.filter((d) => d.t < loop.start);
-      for (const note of entry.song.notes) {
-        if (note.t1 < loop.start || note.t0 > loop.end) continue;
-        this.noteStats[note.idx] = { frames: 0, hits: 0, devSum: 0, devN: 0, segs: [] };
-      }
-      entry.song.lines.forEach((line, index) => {
-        if (line.some((note) => note.t1 >= loop.start && note.t0 <= loop.end)) {
-          this.lineDone.delete(index);
-        }
-      });
-      rs.trail = this.trail;
-      rs.popup = null;
-      void this.engine.restartPlayback(entry.song, this.playbackBuffer, this.settings.inputMode, {
-        rate: this.settings.rate,
-        from: loop.start,
-      }).finally(() => {
-        this.restartingLoop = false;
-      });
-      return;
-    }
     rs.t = t;
     rs.playing = this.engine.playing;
     rs.settings = this.settings;
 
-    const r = this.engine.readPitch();
-    if (!r) {
-      rs.live = null;
-    } else {
-      const voiced = isVoiced(r, this.engine.noiseFloor);
-      let midi: number | null = null;
-      if (voiced && r.freq != null) {
-        this.smooth.push(hzToMidi(r.freq));
-        if (this.smooth.length > 3) this.smooth.shift();
-        midi = [...this.smooth].sort((a, b) => a - b)[this.smooth.length >> 1];
-      } else this.smooth = [];
-
-      // The analysed window is centred ~half a buffer in the past, plus device input latency.
-      const notes = entry.song.notes;
-      const active = noteAt(notes, td);
-      const target =
-        active && !active.free ? active.midi : nearestTarget(notes, td, this.lastTarget);
-      this.lastTarget = target;
-      const folded = midi == null ? null : this.settings.fold ? foldOctave(midi, target) : midi;
-      const diff = folded == null ? null : folded - target;
-      const det: Detection = { t: td, midi, folded, target, diff, active: active?.idx ?? -1, rms: r.rms };
-      rs.live = det;
-
-      if (this.engine.playing) {
-        this.trail.push(det);
-        recordFrame(entry.song, this.noteStats, det, this.settings);
-        const popup = rateFinishedLines(entry.song, this.noteStats, this.lineDone, td, t);
-        if (popup) rs.popup = popup;
-        if (!loop.enabled && td > entry.song.duration + 1.2) this.stop(true);
+    const readings = this.engine.drainPitchReadings();
+    if (this.restartingLoop) return;
+    if (!readings.length && !this.engine.hasInput) rs.live = null;
+    for (const reading of readings) {
+      const action = this.processReading(reading, entry, rs, t);
+      if (action === "loop") {
+        this.restartLoop(entry, rs);
+        break;
       }
+      if (action === "stop") break;
     }
     rs.score = scoreSoFar(entry.song, this.noteStats, this.engine.playing ? t : Infinity);
+  }
+
+  release(): void {
+    this.engine.release();
   }
 
   getRenderState(): RenderState | null {

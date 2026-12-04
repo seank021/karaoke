@@ -1,10 +1,15 @@
-import { detectPitch, isVoiced, midiToHz } from "@/core/pitch";
+import { isVoiced, midiToHz } from "@/core/pitch";
 import {
   calibrateMicDelay,
   type CalibrationOptions,
 } from "@/core/calibration";
-import { FFT } from "@/lib/theme";
-import type { InputMode, InputProfile, PitchResult, Song } from "@/core/types";
+import type {
+  InputMode,
+  InputProfile,
+  PitchReading,
+  PitchResult,
+  Song,
+} from "@/core/types";
 import { SimpleFilter, SoundTouch, WebAudioBufferSource } from "soundtouchjs";
 import { elapsedToSongTime, songToBufferTime, songToContextTime } from "@/core/loop";
 import {
@@ -13,6 +18,7 @@ import {
   normalizeMicrophoneDeviceId,
 } from "@/core/microphone";
 import { estimateLatencySeconds } from "@/core/latency";
+import { t } from "@/lib/copy";
 
 const stretchedBuffers = new WeakMap<AudioBuffer, Map<number, Promise<AudioBuffer>>>();
 const INPUT_SETTING_KEYS = [
@@ -71,6 +77,11 @@ export function shouldTrackNoiseFloor(
     result.rms <= 0.003;
 }
 
+/** Retention after `seconds`, matching a per-frame coefficient at 60 Hz. */
+export function frameRetention(retention: number, seconds: number): number {
+  return Math.pow(retention, Math.max(0, seconds) * 60);
+}
+
 export interface MicTestOptions {
   signal?: AbortSignal;
   /** Called after the audio context and microphone are both running. */
@@ -89,12 +100,22 @@ export interface AudioEngineCallbacks {
 /** Web Audio wrapper: playback of backing + guide tone, mic / demo-singer input, pitch sampling. */
 export class AudioEngine {
   private ctx: AudioContext | null = null;
-  private analyser: AnalyserNode | null = null;
   private hpf: BiquadFilterNode | null = null;
+  private pitchWorker: Worker | null = null;
+  private pitchWorklet: AudioWorkletNode | null = null;
+  private pitchSetup: Promise<void> | null = null;
+  private pitchGeneration = 0;
+  private pitchReadings: PitchReading[] = [];
+  private latestPitch: PitchReading | null = null;
+  private playbackTimelines: {
+    observedFrom: number;
+    startAt: number;
+    offset: number;
+    rate: number;
+  }[] = [];
   private _noiseFloor = 0.003;
   private floorAt = 0;
   private floorWarmUntil = 0;
-  private buf = new Float32Array(FFT);
   private guideGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private inputNode: AudioNode | null = null;
@@ -163,14 +184,11 @@ export class AudioEngine {
     if (this.ctx) return this.ctx;
     const ctx = new AudioContext({ latencyHint: "interactive" });
     this.ctx = ctx;
-    this.analyser = ctx.createAnalyser();
-    this.analyser.fftSize = FFT;
     // Cut AC / fan / mains rumble below the singing range before pitch analysis.
     this.hpf = ctx.createBiquadFilter();
     this.hpf.type = "highpass";
     this.hpf.frequency.value = 75;
     this.hpf.Q.value = 0.707;
-    this.hpf.connect(this.analyser);
     this.guideGain = ctx.createGain();
     this.guideGain.gain.value = this.vols.guide;
     this.guideGain.connect(ctx.destination);
@@ -178,6 +196,93 @@ export class AudioEngine {
     this.musicGain.gain.value = this.vols.music;
     this.musicGain.connect(ctx.destination);
     return ctx;
+  }
+
+  private ensurePitchPipeline(ctx = this.ensureCtx()): Promise<void> {
+    if (this.pitchSetup) return this.pitchSetup;
+    if (!ctx.audioWorklet || typeof Worker === "undefined") {
+      this.pitchSetup = Promise.resolve();
+      return this.pitchSetup;
+    }
+    const setup = (async () => {
+      const worker = new Worker(new URL("./pitch-worker.ts", import.meta.url), {
+        type: "module",
+      });
+      this.pitchWorker = worker;
+      const ready = new Promise<void>((resolve, reject) => {
+        worker.onmessage = (event: MessageEvent<unknown>) => {
+          const message = event.data as {
+            type?: string;
+            generation?: number;
+            readings?: PitchReading[];
+          };
+          if (message.type === "ready") {
+            resolve();
+            return;
+          }
+          if (
+            message.type !== "readings" ||
+            message.generation !== this.pitchGeneration ||
+            !this.inputNode ||
+            !message.readings
+          ) return;
+          for (const reading of message.readings) {
+            this.trackNoiseFloor(reading, reading.time);
+            const tracked = { ...reading, noiseFloor: this._noiseFloor };
+            this.pitchReadings.push(tracked);
+            this.latestPitch = tracked;
+          }
+        };
+        worker.onerror = () => reject(new Error(t("pitchProcessorFailed", "long")));
+      });
+      await Promise.all([
+        ready,
+        ctx.audioWorklet.addModule("/pitch-capture-worklet.js"),
+      ]);
+      if (ctx !== this.ctx) {
+        worker.terminate();
+        return;
+      }
+      const worklet = new AudioWorkletNode(ctx, "pitch-capture", {
+        numberOfInputs: 1,
+        numberOfOutputs: 1,
+        outputChannelCount: [1],
+      });
+      this.pitchWorklet = worklet;
+      const silence = ctx.createGain();
+      silence.gain.value = 0;
+      this.hpf?.connect(worklet);
+      worklet.connect(silence).connect(ctx.destination);
+      const audioChannel = new MessageChannel();
+      worklet.port.postMessage(
+        { type: "connect", port: audioChannel.port1 },
+        [audioChannel.port1],
+      );
+      worker.postMessage(
+        { type: "connect", port: audioChannel.port2 },
+        [audioChannel.port2],
+      );
+      this.resetPitchAnalysis();
+    })().catch((error) => {
+      this.pitchWorker?.terminate();
+      this.pitchWorker = null;
+      this.pitchWorklet?.disconnect();
+      this.pitchWorklet = null;
+      if (this.pitchSetup === setup) this.pitchSetup = null;
+      throw error;
+    });
+    this.pitchSetup = setup;
+    return setup;
+  }
+
+  private resetPitchAnalysis(): void {
+    this.pitchGeneration++;
+    this.pitchReadings = [];
+    this.latestPitch = null;
+    this.floorAt = 0;
+    const reset = { type: "reset", generation: this.pitchGeneration };
+    this.pitchWorker?.postMessage(reset);
+    this.pitchWorklet?.port.postMessage(reset);
   }
 
   private async resumeContext(ctx = this.ensureCtx()): Promise<void> {
@@ -338,6 +443,7 @@ export class AudioEngine {
   async useMic(): Promise<void> {
     const ctx = this.ensureCtx();
     await this.resumeContext(ctx);
+    await this.ensurePitchPipeline(ctx);
     while (!this.micStream) {
       // AEC keeps the backing track out of the mic; AGC lifts the singer back up.
       await this.startMicrophoneAcquisition(ctx);
@@ -473,8 +579,9 @@ export class AudioEngine {
     if (node && this.hpf) {
       node.connect(this.hpf);
       // Treat the first moments of a new input as ambient noise so the floor locks on fast.
-      this.floorWarmUntil = performance.now() + 1200;
+      this.floorWarmUntil = (this.ctx?.currentTime ?? 0) + 1.2;
     }
+    this.resetPitchAnalysis();
   }
 
   /** Synthetic singer: follows the chart one octave down with scoops, vibrato and wrong notes. */
@@ -579,11 +686,20 @@ export class AudioEngine {
   ): Promise<void> {
     const ctx = this.ensureCtx();
     await this.resumeContext(ctx);
+    await this.ensurePitchPipeline(ctx);
     this.stopPlayback();
     const at = ctx.currentTime + lead;
     this.startAt = at;
     this.rate = options.rate;
     this.offset = options.from;
+    this.playbackTimelines.push({
+      observedFrom: ctx.currentTime,
+      startAt: at,
+      offset: options.from,
+      rate: options.rate,
+    });
+    this.playbackTimelines = this.playbackTimelines.slice(-8);
+    this.resetPitchAnalysis();
     if (audioBuffer) {
       const src = ctx.createBufferSource();
       src.buffer = audioBuffer;
@@ -613,31 +729,73 @@ export class AudioEngine {
     this._playing = false;
   }
 
-  /** Analyse the latest input window. Null if no input is connected. */
+  /** Latest worker result, used by low-rate meters such as the mic test. */
   readPitch(): PitchResult | null {
-    if (!this.analyser || !this.inputNode || !this.ctx) return null;
-    this.analyser.getFloatTimeDomainData(this.buf as Float32Array<ArrayBuffer>);
-    const r = detectPitch(this.buf, this.ctx.sampleRate);
-    this.trackNoiseFloor(r);
-    return r;
+    return this.inputNode && this.latestPitch ? this.latestPitch : null;
+  }
+
+  /** Remove and return all fixed-rate readings not yet consumed by the session. */
+  drainPitchReadings(): PitchReading[] {
+    const readings = this.pitchReadings;
+    this.pitchReadings = [];
+    return readings;
+  }
+
+  /** Map an audio-clock timestamp through the playback segment that produced it. */
+  songTimeAt(audioTime: number): number {
+    for (let index = this.playbackTimelines.length - 1; index >= 0; index--) {
+      const timeline = this.playbackTimelines[index];
+      if (audioTime < timeline.observedFrom) continue;
+      return elapsedToSongTime(
+        audioTime - timeline.startAt,
+        timeline.rate,
+        timeline.offset,
+      );
+    }
+    return this.pausedT;
   }
 
   /**
    * Minimum-statistics noise tracker: drops fast to quieter levels, creeps up slowly
    * (~5%/s) so a sustained note isn't mistaken for background. Warms up quickly on connect.
    */
-  private trackNoiseFloor(result: PitchResult): void {
-    const now = performance.now();
-    const dt = Math.min(0.2, (now - (this.floorAt || now)) / 1000);
+  private trackNoiseFloor(
+    result: PitchResult,
+    now = this.ctx?.currentTime ?? performance.now() / 1000,
+  ): void {
+    const dt = Math.min(0.2, this.floorAt ? now - this.floorAt : 1 / 60);
     this.floorAt = now;
     // Always learn the initial ambient signal, including a steady pitched hum.
     // After warm-up, keep clear headphone singing out of the noise estimate.
     if (now >= this.floorWarmUntil && !shouldTrackNoiseFloor(result, this.inputProfile)) return;
     const { rms } = result;
     let f = this._noiseFloor;
-    if (now < this.floorWarmUntil) f = f * 0.7 + rms * 0.3;
-    else if (rms < f) f = f * 0.9 + rms * 0.1;
+    if (now < this.floorWarmUntil) {
+      const keep = frameRetention(0.7, dt);
+      f = f * keep + rms * (1 - keep);
+    }
+    else if (rms < f) {
+      const keep = frameRetention(0.9, dt);
+      f = f * keep + rms * (1 - keep);
+    }
     else f *= 1 + 0.05 * dt;
     this._noiseFloor = Math.min(0.05, f);
+  }
+
+  /** Release browser audio resources when the owning session unmounts. */
+  release(): void {
+    this.stopPlayback();
+    this.releaseMic();
+    this.pitchWorker?.terminate();
+    this.pitchWorker = null;
+    this.pitchWorklet?.disconnect();
+    this.pitchWorklet = null;
+    this.pitchReadings = [];
+    this.latestPitch = null;
+    const ctx = this.ctx;
+    this.ctx = null;
+    this.hpf = null;
+    this.pitchSetup = null;
+    if (ctx && ctx.state !== "closed") void ctx.close();
   }
 }

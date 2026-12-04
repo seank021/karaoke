@@ -141,6 +141,12 @@ export interface PitchResult {
   rms: number;
 }
 
+/** A pitch result stamped at the audio-clock time in the middle of its window. */
+export interface PitchReading extends PitchResult {
+  time: number;
+  noiseFloor?: number;
+}
+
 /** One analysed audio frame, already aligned to song time. */
 export interface Detection {
   t: number;

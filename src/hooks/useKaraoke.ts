@@ -110,6 +110,8 @@ export function useKaraoke() {
       }),
   );
 
+  useEffect(() => () => session.release(), [session]);
+
   const updateSettings = useCallback(
     (patch: Partial<Settings>) => {
       if (patch.guideVol !== undefined) hasSavedGuideVolume.current = true;

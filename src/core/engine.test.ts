@@ -146,6 +146,21 @@ describe("microphone input profiles", () => {
     });
   });
 
+  it("reports when a mic test has started with running audio", async () => {
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const track = new FakeTrack({});
+    vi.stubGlobal("navigator", {
+      mediaDevices: { getUserMedia: vi.fn(async () => fakeStream(track)) },
+    });
+    const onStarted = vi.fn();
+    const signal = AbortSignal.abort();
+    const engine = new AudioEngine();
+
+    await engine.testMic({ signal, onStarted, onFrame: vi.fn() });
+
+    expect(onStarted).toHaveBeenCalledOnce();
+  });
+
   it("discards a pending stream acquired for the previous profile", async () => {
     vi.stubGlobal("AudioContext", FakeAudioContext);
     const pending: Array<(stream: MediaStream) => void> = [];

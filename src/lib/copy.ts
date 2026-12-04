@@ -80,6 +80,7 @@ export type CopyKey =
   | "micUnknown"
   | "micDisconnected"
   | "micProcessingMismatch"
+  | "pitchProcessorFailed"
   | "speed"
   | "abLoop"
   | "loopStart"
@@ -236,6 +237,10 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   micProcessingMismatch: {
     long: "Your browser could not apply all microphone processing settings. Pitch detection may be less accurate.",
     short: "Some mic processing settings could not be applied.",
+  },
+  pitchProcessorFailed: {
+    long: "Pitch processing could not start.",
+    short: "Pitch processing could not start.",
   },
   speed: { long: "Speed", short: "Speed" },
   abLoop: { long: "A-B loop", short: "A-B loop" },
