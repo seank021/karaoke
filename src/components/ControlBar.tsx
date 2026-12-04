@@ -95,7 +95,7 @@ export function ControlBar(props: ControlBarProps) {
   return (
     <>
       {bp === "desktop" ? (
-        <header>
+        <header className="min-w-0">
           <div className="flex h-14 items-center gap-6 border-b bg-card px-6">
             <div className="flex shrink-0 items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">

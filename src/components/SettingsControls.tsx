@@ -94,7 +94,7 @@ export function SettingsControls({
     </div>
   );
   const loopControl = (
-    <div className={`${layout === "stacked" ? "grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3" : "flex items-center gap-3"} min-w-0`}>
+    <div className={`${layout === "stacked" ? "grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3" : "flex items-center gap-3"} ${layout === "toolbar" ? "flex-1" : ""} min-w-0`}>
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground whitespace-nowrap">{t("abLoop", variant)}</span>
         <Switch
@@ -198,8 +198,8 @@ export function SettingsControls({
       "shrink-0 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/80";
 
     return (
-      <div className="flex min-h-12 flex-wrap items-center gap-6 border-b bg-muted/40 px-6 py-2 min-[1280px]:h-12 min-[1280px]:flex-nowrap min-[1280px]:py-0">
-        <div className="flex items-center gap-3">
+      <div className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-2 border-b bg-muted/40 px-6 py-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
           <span className={groupLabel}>{t("performanceGroup", variant)}</span>
           {toolbarSelect(
             t("input", variant),
@@ -256,28 +256,30 @@ export function SettingsControls({
             />
           </div>
         </div>
-        <div className="flex flex-1 items-center gap-3">
+        <div className="flex min-w-80 flex-1 items-center gap-3">
           {loopControl}
         </div>
-        <div className="h-5 w-px shrink-0 bg-border" />
-        <div className="flex items-center gap-3">
-          <span className={groupLabel}>{t("mixGroup", variant)}</span>
-          {toolbarSlider(
-            t("guide", variant),
-            settings.guideVol,
-            0,
-            1,
-            0.05,
-            (guideVol) => onSettingsChange({ guideVol }),
-          )}
-          {toolbarSlider(
-            t("backing", variant),
-            settings.musicVol,
-            0,
-            1,
-            0.05,
-            (musicVol) => onSettingsChange({ musicVol }),
-          )}
+        <div className="flex shrink-0 items-center gap-6">
+          <div className="h-5 w-px bg-border" />
+          <div className="flex items-center gap-3">
+            <span className={groupLabel}>{t("mixGroup", variant)}</span>
+            {toolbarSlider(
+              t("guide", variant),
+              settings.guideVol,
+              0,
+              1,
+              0.05,
+              (guideVol) => onSettingsChange({ guideVol }),
+            )}
+            {toolbarSlider(
+              t("backing", variant),
+              settings.musicVol,
+              0,
+              1,
+              0.05,
+              (musicVol) => onSettingsChange({ musicVol }),
+            )}
+          </div>
         </div>
       </div>
     );
