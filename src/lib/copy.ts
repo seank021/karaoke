@@ -12,6 +12,11 @@ export type CopyKey =
   | "input"
   | "microphone"
   | "microphoneDevice"
+  | "inputProfile"
+  | "headphones"
+  | "headphonesDescription"
+  | "speakers"
+  | "speakersDescription"
   | "defaultMicrophone"
   | "savedMicrophone"
   | "unnamedMicrophone"
@@ -71,6 +76,7 @@ export type CopyKey =
   | "micNeedsHttps"
   | "micUnknown"
   | "micDisconnected"
+  | "micProcessingMismatch"
   | "speed"
   | "abLoop"
   | "loopStart"
@@ -88,6 +94,17 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   input: { long: "Input", short: "Input" },
   microphone: { long: "Microphone", short: "Mic" },
   microphoneDevice: { long: "Mic device", short: "Mic device" },
+  inputProfile: { long: "Listening setup", short: "Setup" },
+  headphones: { long: "Headphones", short: "Headphones" },
+  headphonesDescription: {
+    long: "Uses the microphone signal without browser processing.",
+    short: "No browser processing.",
+  },
+  speakers: { long: "Speakers", short: "Speakers" },
+  speakersDescription: {
+    long: "Reduces backing-track echo and adjusts microphone gain.",
+    short: "Reduces echo and adjusts gain.",
+  },
   defaultMicrophone: { long: "System default", short: "Default mic" },
   savedMicrophone: { long: "Saved microphone", short: "Saved mic" },
   unnamedMicrophone: { long: "Microphone {N}", short: "Mic {N}" },
@@ -206,6 +223,10 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   micDisconnected: {
     long: "Microphone disconnected. Reconnect it, then press Start to use the default microphone.",
     short: "Microphone disconnected. Reconnect it, then press Start.",
+  },
+  micProcessingMismatch: {
+    long: "Your browser could not apply all microphone processing settings. Pitch detection may be less accurate.",
+    short: "Some mic processing settings could not be applied.",
   },
   speed: { long: "Speed", short: "Speed" },
   abLoop: { long: "A-B loop", short: "A-B loop" },

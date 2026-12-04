@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { detectPitch, foldOctave, hzToMidi } from "@/core/pitch";
+import { detectPitch, foldOctave, hzToMidi, isVoiced, NOISE_MARGIN } from "@/core/pitch";
 
 describe("pitch", () => {
   it("detects a 220 Hz sine wave", () => {
@@ -28,5 +28,14 @@ describe("pitch", () => {
 
   it("converts concert A to MIDI 69", () => {
     expect(hzToMidi(440)).toBe(69);
+  });
+
+  it("voices quiet headphone singing when the learned floor is low", () => {
+    const quietNote = { freq: 220, clarity: 0.95, rms: 0.004 };
+
+    expect(NOISE_MARGIN).toBe(3);
+    expect(isVoiced(quietNote, 0.001)).toBe(true);
+    expect(isVoiced(quietNote, 0.004)).toBe(false);
+    expect(isVoiced({ ...quietNote, rms: 0.003 }, 0.001)).toBe(false);
   });
 });

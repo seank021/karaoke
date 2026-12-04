@@ -43,6 +43,18 @@ export function SettingsControls({
   microphoneDeviceId,
   onMicrophoneChange,
 }: SettingsControlsProps) {
+  const inputProfileOptions = [
+    {
+      value: "speakers",
+      label: t("speakers", variant),
+      description: t("speakersDescription", variant),
+    },
+    {
+      value: "headphones",
+      label: t("headphones", variant),
+      description: t("headphonesDescription", variant),
+    },
+  ];
   const microphoneOptions = [
     { value: DEFAULT_MIC_DEVICE_ID, label: t("defaultMicrophone", variant) },
     ...(microphoneDeviceId !== DEFAULT_MIC_DEVICE_ID &&
@@ -124,14 +136,16 @@ export function SettingsControls({
       title: string,
       width: string,
       value: string,
-      options: { value: string; label: string }[],
+      options: { value: string; label: string; description?: string }[],
       onChange: (value: string) => void,
+      disabled = false,
     ) => (
       <label className="flex h-8 min-w-0 items-center gap-2 text-xs text-muted-foreground whitespace-nowrap">
         <span>{title}</span>
         <Select
           value={value}
           items={options}
+          disabled={disabled}
           onValueChange={(next) => {
             if (next) onChange(next);
           }}
@@ -142,7 +156,14 @@ export function SettingsControls({
           <SelectContent>
             {options.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                <span className="flex min-w-0 flex-col items-start">
+                  <span>{option.label}</span>
+                  {option.description && (
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {option.description}
+                    </span>
+                  )}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -197,6 +218,15 @@ export function SettingsControls({
             microphoneDeviceId,
             microphoneOptions,
             onMicrophoneChange,
+          )}
+          {toolbarSelect(
+            t("inputProfile", variant),
+            "w-40",
+            settings.inputProfile,
+            inputProfileOptions,
+            (value) =>
+              onSettingsChange({ inputProfile: value as Settings["inputProfile"] }),
+            playing,
           )}
           {speedControl}
           {toolbarSelect(
@@ -258,8 +288,9 @@ export function SettingsControls({
   const selectField = (
     title: string,
     value: string,
-    options: { value: string; label: string }[],
+    options: { value: string; label: string; description?: string }[],
     onChange: (value: string) => void,
+    disabled = false,
   ) => (
     <label
       className={`${stacked ? "grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3" : "flex items-center gap-1.5"} min-w-0 text-sm text-muted-foreground`}
@@ -268,6 +299,7 @@ export function SettingsControls({
       <Select
         value={value}
         items={options}
+        disabled={disabled}
         onValueChange={(next) => {
           if (next) onChange(next);
         }}
@@ -278,7 +310,14 @@ export function SettingsControls({
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              <span className="flex min-w-0 flex-col items-start">
+                <span>{option.label}</span>
+                {option.description && (
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {option.description}
+                  </span>
+                )}
+              </span>
             </SelectItem>
           ))}
         </SelectContent>
@@ -329,6 +368,14 @@ export function SettingsControls({
           microphoneDeviceId,
           microphoneOptions,
           onMicrophoneChange,
+        )}
+        {selectField(
+          t("inputProfile", variant),
+          settings.inputProfile,
+          inputProfileOptions,
+          (value) =>
+            onSettingsChange({ inputProfile: value as Settings["inputProfile"] }),
+          playing,
         )}
         {stacked && settings.inputMode === "mic" && (
           <Button

@@ -55,6 +55,7 @@ export class KaraokeSession {
     this.engine = new AudioEngine({
       onMicrophoneConnected: cb.onMicrophoneConnected,
       onMicrophoneDeviceFallback: cb.onMicrophoneDeviceFallback,
+      onMicrophoneSettingsMismatch: () => cb.onError(t("micProcessingMismatch", "long")),
       onMicrophoneDisconnected: () => {
         this.stop(false);
         cb.onMicrophoneDeviceFallback?.();
@@ -78,6 +79,13 @@ export class KaraokeSession {
     this.settings = { ...prev, ...patch };
     if (patch.guideVol !== undefined || patch.musicVol !== undefined) {
       this.engine.setVolumes(this.settings.guideVol, this.settings.musicVol);
+    }
+    if (patch.inputProfile && patch.inputProfile !== prev.inputProfile) {
+      void this.engine
+        .setInputProfile(patch.inputProfile, this.settings.inputMode === "mic")
+        .catch((error: unknown) => {
+          this.cb.onError(microphoneFailureMessage(error));
+        });
     }
     if (this.rs) this.rs.settings = this.settings;
     // Switching to mic while idle: connect it so the live tuner works.
@@ -279,6 +287,8 @@ export class KaraokeSession {
       variants: tag.variants,
       rate: this.settings.rate,
       loop: this.settings.loop,
+      inputProfile: this.settings.inputProfile,
+      appliedInputSettings: this.engine.appliedInputSettings,
       song: { title: song.title, artist: song.artist, bpm: song.bpm, gap: song.gap },
       settings: { ...this.settings },
       score: scoreSoFar(song, this.noteStats),

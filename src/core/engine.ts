@@ -4,7 +4,7 @@ import {
   type CalibrationOptions,
 } from "@/core/calibration";
 import { FFT } from "@/lib/theme";
-import type { InputMode, PitchResult, Song } from "@/core/types";
+import type { InputMode, InputProfile, PitchResult, Song } from "@/core/types";
 import { SimpleFilter, SoundTouch, WebAudioBufferSource } from "soundtouchjs";
 import { elapsedToSongTime, songToBufferTime, songToContextTime } from "@/core/loop";
 import {
@@ -14,6 +14,61 @@ import {
 } from "@/core/microphone";
 
 const stretchedBuffers = new WeakMap<AudioBuffer, Map<number, Promise<AudioBuffer>>>();
+const INPUT_SETTING_KEYS = [
+  "echoCancellation",
+  "noiseSuppression",
+  "autoGainControl",
+] as const;
+
+export type AppliedInputSettings = Partial<
+  Record<(typeof INPUT_SETTING_KEYS)[number], boolean>
+>;
+
+export function requestedInputSettings(
+  profile: InputProfile,
+  raw = false,
+): Required<AppliedInputSettings> {
+  if (raw || profile === "headphones") {
+    return {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+    };
+  }
+  return {
+    echoCancellation: true,
+    noiseSuppression: false,
+    autoGainControl: true,
+  };
+}
+
+export function appliedInputSettings(settings: MediaTrackSettings): AppliedInputSettings {
+  const applied: AppliedInputSettings = {};
+  for (const key of INPUT_SETTING_KEYS) {
+    const value = settings[key];
+    if (value !== undefined) applied[key] = value;
+  }
+  return applied;
+}
+
+export function inputSettingsDiffer(
+  requested: Required<AppliedInputSettings>,
+  applied: AppliedInputSettings,
+): boolean {
+  return INPUT_SETTING_KEYS.some(
+    (key) => applied[key] !== undefined && applied[key] !== requested[key],
+  );
+}
+
+export function shouldTrackNoiseFloor(
+  result: PitchResult,
+  profile: InputProfile,
+): boolean {
+  return profile === "speakers" ||
+    result.freq == null ||
+    result.clarity <= 0.8 ||
+    result.rms <= 0.003;
+}
 
 export interface MicTestOptions {
   signal?: AbortSignal;
@@ -25,6 +80,7 @@ export interface AudioEngineCallbacks {
   onMicrophoneConnected?(): void;
   onMicrophoneDisconnected?(): void;
   onMicrophoneDeviceFallback?(): void;
+  onMicrophoneSettingsMismatch?(): void;
 }
 
 /** Web Audio wrapper: playback of backing + guide tone, mic / demo-singer input, pitch sampling. */
@@ -45,6 +101,8 @@ export class AudioEngine {
   private micAcquisition: Promise<void> | null = null;
   private micRevision = 0;
   private microphoneDeviceId = DEFAULT_MIC_DEVICE_ID;
+  private inputProfile: InputProfile = "speakers";
+  private _appliedInputSettings: AppliedInputSettings | null = null;
   private autoNodes: AudioScheduledSourceNode[] = [];
   private scheduled: AudioScheduledSourceNode[] = [];
   private startAt = 0;
@@ -75,6 +133,10 @@ export class AudioEngine {
 
   get selectedMicrophoneDeviceId(): string {
     return this.microphoneDeviceId;
+  }
+
+  get appliedInputSettings(): AppliedInputSettings | null {
+    return this._appliedInputSettings ? { ...this._appliedInputSettings } : null;
   }
 
   private ensureCtx(): AudioContext {
@@ -158,41 +220,45 @@ export class AudioEngine {
     }
   }
 
-  private microphoneConstraints(raw: boolean, deviceId: string): MediaTrackConstraints {
+  private microphoneConstraints(
+    raw: boolean,
+    deviceId: string,
+    profile: InputProfile,
+  ): MediaTrackConstraints {
     return {
       ...(deviceId === DEFAULT_MIC_DEVICE_ID
         ? {}
         : { deviceId: { exact: deviceId } }),
-      echoCancellation: !raw,
-      noiseSuppression: false,
-      autoGainControl: !raw,
+      ...requestedInputSettings(profile, raw),
     };
   }
 
   private async acquireMicrophone(
     raw: boolean,
     deviceId = this.microphoneDeviceId,
+    profile = this.inputProfile,
   ): Promise<{ stream: MediaStream; deviceId: string }> {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new DOMException("Microphone access is unavailable", "NotSupportedError");
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: this.microphoneConstraints(raw, deviceId),
+        audio: this.microphoneConstraints(raw, deviceId, profile),
       });
       return { stream, deviceId };
     } catch (error) {
       if (
         deviceId === DEFAULT_MIC_DEVICE_ID ||
         !isMissingMicrophoneError(error) ||
-        this.microphoneDeviceId !== deviceId
+        this.microphoneDeviceId !== deviceId ||
+        this.inputProfile !== profile
       ) {
         throw error;
       }
       this.microphoneDeviceId = DEFAULT_MIC_DEVICE_ID;
       this.callbacks.onMicrophoneDeviceFallback?.();
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: this.microphoneConstraints(raw, DEFAULT_MIC_DEVICE_ID),
+        audio: this.microphoneConstraints(raw, DEFAULT_MIC_DEVICE_ID, profile),
       });
       return { stream, deviceId: DEFAULT_MIC_DEVICE_ID };
     }
@@ -201,18 +267,27 @@ export class AudioEngine {
   private startMicrophoneAcquisition(ctx: AudioContext): Promise<void> {
     if (this.micAcquisition) return this.micAcquisition;
     const requestedDeviceId = this.microphoneDeviceId;
+    const requestedProfile = this.inputProfile;
     const revision = this.micRevision;
     const acquisition = (async () => {
       let acquired: { stream: MediaStream; deviceId: string };
       try {
-        acquired = await this.acquireMicrophone(false, requestedDeviceId);
+        acquired = await this.acquireMicrophone(false, requestedDeviceId, requestedProfile);
       } catch (error) {
-        if (revision !== this.micRevision || requestedDeviceId !== this.microphoneDeviceId) return;
+        if (
+          revision !== this.micRevision ||
+          requestedDeviceId !== this.microphoneDeviceId ||
+          requestedProfile !== this.inputProfile
+        ) return;
         throw error;
       }
 
       const { stream, deviceId } = acquired;
-      if (revision !== this.micRevision || deviceId !== this.microphoneDeviceId) {
+      if (
+        revision !== this.micRevision ||
+        deviceId !== this.microphoneDeviceId ||
+        requestedProfile !== this.inputProfile
+      ) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -221,6 +296,11 @@ export class AudioEngine {
       if (!track) {
         stream.getTracks().forEach((candidate) => candidate.stop());
         throw new DOMException("No microphone track", "NotFoundError");
+      }
+      const applied = appliedInputSettings(track.getSettings());
+      this._appliedInputSettings = applied;
+      if (inputSettingsDiffer(requestedInputSettings(requestedProfile), applied)) {
+        this.callbacks.onMicrophoneSettingsMismatch?.();
       }
       this.micStream = stream;
       this.micTrack = track;
@@ -257,6 +337,15 @@ export class AudioEngine {
     if (reconnect && shouldReconnect) await this.useMic();
   }
 
+  /** Change input processing, reconnecting immediately when a mic is already live. */
+  async setInputProfile(profile: InputProfile, reconnect = true): Promise<void> {
+    if (profile === this.inputProfile) return;
+    const shouldReconnect = this.micStream !== null || this.micAcquisition !== null;
+    this.inputProfile = profile;
+    this.releaseMic();
+    if (reconnect && shouldReconnect) await this.useMic();
+  }
+
   private handleMicrophoneEnded = (): void => {
     if (!this.micStream) return;
     this.releaseMic();
@@ -273,6 +362,7 @@ export class AudioEngine {
     this.micStream = null;
     this.micSource = null;
     this.micTrack = null;
+    this._appliedInputSettings = null;
   }
 
   /**
@@ -307,7 +397,13 @@ export class AudioEngine {
     await new Promise<void>((resolve) => {
       const timer = setInterval(() => {
         const r = this.readPitch();
-        if (r) onFrame({ rms: r.rms, freq: r.freq, voiced: isVoiced(r, this._noiseFloor) });
+        if (r) {
+          onFrame({
+            rms: r.rms,
+            freq: r.freq,
+            voiced: isVoiced(r, this._noiseFloor),
+          });
+        }
       }, 40);
       const done = () => {
         clearInterval(timer);
@@ -501,7 +597,7 @@ export class AudioEngine {
     if (!this.analyser || !this.inputNode || !this.ctx) return null;
     this.analyser.getFloatTimeDomainData(this.buf as Float32Array<ArrayBuffer>);
     const r = detectPitch(this.buf, this.ctx.sampleRate);
-    this.trackNoiseFloor(r.rms);
+    this.trackNoiseFloor(r);
     return r;
   }
 
@@ -509,10 +605,14 @@ export class AudioEngine {
    * Minimum-statistics noise tracker: drops fast to quieter levels, creeps up slowly
    * (~5%/s) so a sustained note isn't mistaken for background. Warms up quickly on connect.
    */
-  private trackNoiseFloor(rms: number): void {
+  private trackNoiseFloor(result: PitchResult): void {
     const now = performance.now();
     const dt = Math.min(0.2, (now - (this.floorAt || now)) / 1000);
     this.floorAt = now;
+    // Always learn the initial ambient signal, including a steady pitched hum.
+    // After warm-up, keep clear headphone singing out of the noise estimate.
+    if (now >= this.floorWarmUntil && !shouldTrackNoiseFloor(result, this.inputProfile)) return;
+    const { rms } = result;
     let f = this._noiseFloor;
     if (now < this.floorWarmUntil) f = f * 0.7 + rms * 0.3;
     else if (rms < f) f = f * 0.9 + rms * 0.1;

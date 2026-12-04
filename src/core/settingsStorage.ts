@@ -1,5 +1,10 @@
 import { DEFAULT_MIC_DEVICE_ID, normalizeMicrophoneDeviceId } from "@/core/microphone";
-import { DEFAULT_SETTINGS, type InputMode, type Settings } from "@/core/types";
+import {
+  DEFAULT_SETTINGS,
+  type InputMode,
+  type InputProfile,
+  type Settings,
+} from "@/core/types";
 
 export const SETTINGS_STORAGE_KEY = "perfect-score.settings.v1";
 
@@ -15,6 +20,10 @@ function finiteInRange(value: unknown, min: number, max: number): value is numbe
 
 function inputMode(value: unknown): value is InputMode {
   return value === "mic" || value === "auto";
+}
+
+function inputProfile(value: unknown): value is InputProfile {
+  return value === "headphones" || value === "speakers";
 }
 
 function defaultSettings(): Settings {
@@ -47,6 +56,7 @@ export function parseStoredPreferences(raw: string | null): StoredPreferences {
   if (finiteInRange(saved.guideVol, 0, 1)) settings.guideVol = saved.guideVol;
   if (finiteInRange(saved.musicVol, 0, 1)) settings.musicVol = saved.musicVol;
   if (inputMode(saved.inputMode)) settings.inputMode = saved.inputMode;
+  if (inputProfile(saved.inputProfile)) settings.inputProfile = saved.inputProfile;
   if (finiteInRange(saved.rate, 0.25, 2)) settings.rate = saved.rate;
   if (typeof saved.loopEnabled === "boolean") settings.loop.enabled = saved.loopEnabled;
 
@@ -70,6 +80,7 @@ export function serializeStoredPreferences(
     guideVol: settings.guideVol,
     musicVol: settings.musicVol,
     inputMode: settings.inputMode,
+    inputProfile: settings.inputProfile,
     rate: settings.rate,
     loopEnabled: settings.loop.enabled,
     microphoneDeviceId: normalizeMicrophoneDeviceId(microphoneDeviceId),

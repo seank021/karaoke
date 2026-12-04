@@ -9,6 +9,7 @@ describe("stored settings", () => {
       {
         ...DEFAULT_SETTINGS,
         guideVol: 0.23,
+        inputProfile: "headphones",
         loop: { enabled: true, start: 12, end: 30 },
       },
       "usb-mic",
@@ -17,6 +18,7 @@ describe("stored settings", () => {
 
     expect(loaded.hasStoredSettings).toBe(true);
     expect(loaded.settings.guideVol).toBe(0.23);
+    expect(loaded.settings.inputProfile).toBe("headphones");
     expect(loaded.settings.loop).toEqual({ enabled: true, start: 0, end: 0 });
     expect(loaded.microphoneDeviceId).toBe("usb-mic");
     expect(raw).not.toContain("\"start\"");
@@ -36,6 +38,7 @@ describe("stored settings", () => {
       guideVol: 9,
       latency: -1,
       inputMode: "other",
+      inputProfile: "other",
       rate: null,
       microphoneDeviceId: 42,
     }));
