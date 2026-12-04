@@ -36,6 +36,9 @@ export function KaraokeApp() {
         onCalibrate={k.calibrate}
         onTestMic={k.testMic}
         onRecordMic={k.recordMic}
+        microphones={k.microphones}
+        microphoneDeviceId={k.microphoneDeviceId}
+        onMicrophoneChange={k.selectMicrophone}
       />
 
       <main

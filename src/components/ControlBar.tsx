@@ -17,6 +17,7 @@ import { t, variantFor } from "@/lib/copy";
 import type { CalibrationOptions } from "@/core/calibration";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import type { Settings } from "@/core/types";
+import type { MicrophoneOption } from "@/hooks/useKaraoke";
 export interface ControlBarProps {
   songs: { id: string; label: string }[];
   songId: string | null;
@@ -32,6 +33,9 @@ export interface ControlBarProps {
   onCalibrate(options: CalibrationOptions): Promise<number | null>;
   onTestMic(options: MicTestOptions): Promise<void>;
   onRecordMic(seconds: number, signal?: AbortSignal): Promise<Blob>;
+  microphones: MicrophoneOption[];
+  microphoneDeviceId: string;
+  onMicrophoneChange(deviceId: string): void;
 }
 export function ControlBar(props: ControlBarProps) {
   const bp = useBreakpoint();
@@ -83,6 +87,9 @@ export function ControlBar(props: ControlBarProps) {
       songDuration={props.songDuration}
       onCalibrate={() => setCalibrationOpen(true)}
       onTestMic={() => setMicTestOpen(true)}
+      microphones={props.microphones}
+      microphoneDeviceId={props.microphoneDeviceId}
+      onMicrophoneChange={props.onMicrophoneChange}
     />
   );
   return (
@@ -141,6 +148,9 @@ export function ControlBar(props: ControlBarProps) {
             songDuration={props.songDuration}
             onCalibrate={() => setCalibrationOpen(true)}
             onTestMic={() => setMicTestOpen(true)}
+            microphones={props.microphones}
+            microphoneDeviceId={props.microphoneDeviceId}
+            onMicrophoneChange={props.onMicrophoneChange}
           />
         </header>
       ) : bp === "tablet" ? (

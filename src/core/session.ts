@@ -21,6 +21,7 @@ import {
   type Settings,
   type SongEntry,
 } from "@/core/types";
+import { microphoneFailureMessage, t } from "@/lib/copy";
 
 /** Where a take was recorded: the mode route and the active `?v=` variants. */
 export interface TakeTag {
@@ -32,11 +33,13 @@ export interface SessionCallbacks {
   onFinish(result: ResultData): void;
   onPlayingChange(playing: boolean): void;
   onError(message: string): void;
+  onMicrophoneConnected?(): void;
+  onMicrophoneDeviceFallback?(): void;
 }
 
 /** One karaoke run: owns the audio engine and the scoring state, driven by tick() per frame. */
 export class KaraokeSession {
-  readonly engine = new AudioEngine();
+  readonly engine: AudioEngine;
   private settings: Settings = { ...DEFAULT_SETTINGS };
   private entry: SongEntry | null = null;
   private trail: Detection[] = [];
@@ -48,7 +51,17 @@ export class KaraokeSession {
   private playbackBuffer: AudioBuffer | null = null;
   private restartingLoop = false;
 
-  constructor(private cb: SessionCallbacks) {}
+  constructor(private cb: SessionCallbacks) {
+    this.engine = new AudioEngine({
+      onMicrophoneConnected: cb.onMicrophoneConnected,
+      onMicrophoneDeviceFallback: cb.onMicrophoneDeviceFallback,
+      onMicrophoneDisconnected: () => {
+        this.stop(false);
+        cb.onMicrophoneDeviceFallback?.();
+        cb.onError(t("micDisconnected", "long"));
+      },
+    });
+  }
 
   get playing(): boolean {
     return this.engine.playing;
@@ -69,8 +82,20 @@ export class KaraokeSession {
     if (this.rs) this.rs.settings = this.settings;
     // Switching to mic while idle: connect it so the live tuner works.
     if (patch.inputMode && patch.inputMode !== prev.inputMode && !this.playing) {
-      if (patch.inputMode === "mic") void this.engine.useMic().catch(() => {});
+      if (patch.inputMode === "mic") {
+        void this.engine.useMic().catch((error: unknown) => {
+          this.cb.onError(microphoneFailureMessage(error));
+        });
+      }
       else this.engine.setInput(null);
+    }
+  }
+
+  async setMicrophoneDevice(deviceId: string): Promise<void> {
+    try {
+      await this.engine.setMicrophoneDevice(deviceId, this.settings.inputMode === "mic");
+    } catch (error) {
+      this.cb.onError(microphoneFailureMessage(error));
     }
   }
 
@@ -122,7 +147,7 @@ export class KaraokeSession {
       try {
         await this.engine.useMic();
       } catch (e) {
-        this.cb.onError(`Microphone unavailable: ${e instanceof Error ? e.message : String(e)}`);
+        this.cb.onError(microphoneFailureMessage(e));
         return;
       }
     }
@@ -164,7 +189,9 @@ export class KaraokeSession {
     }
     // Keep the live tuner running in mic mode.
     if (this.settings.inputMode === "mic" && this.engine.hasMic) {
-      void this.engine.useMic().catch(() => {});
+      void this.engine.useMic().catch((error: unknown) => {
+        this.cb.onError(microphoneFailureMessage(error));
+      });
     }
   }
 

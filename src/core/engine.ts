@@ -7,6 +7,11 @@ import { FFT } from "@/lib/theme";
 import type { InputMode, PitchResult, Song } from "@/core/types";
 import { SimpleFilter, SoundTouch, WebAudioBufferSource } from "soundtouchjs";
 import { elapsedToSongTime, songToBufferTime, songToContextTime } from "@/core/loop";
+import {
+  DEFAULT_MIC_DEVICE_ID,
+  isMissingMicrophoneError,
+  normalizeMicrophoneDeviceId,
+} from "@/core/microphone";
 
 const stretchedBuffers = new WeakMap<AudioBuffer, Map<number, Promise<AudioBuffer>>>();
 
@@ -14,6 +19,12 @@ export interface MicTestOptions {
   signal?: AbortSignal;
   /** Called ~25x/s with the live input loudness (RMS) and detected pitch. */
   onFrame(frame: { rms: number; freq: number | null; voiced: boolean }): void;
+}
+
+export interface AudioEngineCallbacks {
+  onMicrophoneConnected?(): void;
+  onMicrophoneDisconnected?(): void;
+  onMicrophoneDeviceFallback?(): void;
 }
 
 /** Web Audio wrapper: playback of backing + guide tone, mic / demo-singer input, pitch sampling. */
@@ -30,6 +41,10 @@ export class AudioEngine {
   private inputNode: AudioNode | null = null;
   private micStream: MediaStream | null = null;
   private micSource: MediaStreamAudioSourceNode | null = null;
+  private micTrack: MediaStreamTrack | null = null;
+  private micAcquisition: Promise<void> | null = null;
+  private micRevision = 0;
+  private microphoneDeviceId = DEFAULT_MIC_DEVICE_ID;
   private autoNodes: AudioScheduledSourceNode[] = [];
   private scheduled: AudioScheduledSourceNode[] = [];
   private startAt = 0;
@@ -38,6 +53,8 @@ export class AudioEngine {
   private pausedT = 0;
   private _playing = false;
   private vols = { guide: 0.5, music: 0.8 };
+
+  constructor(private callbacks: AudioEngineCallbacks = {}) {}
 
   get playing(): boolean {
     return this._playing;
@@ -54,6 +71,10 @@ export class AudioEngine {
   }
   get hasMic(): boolean {
     return this.micStream != null;
+  }
+
+  get selectedMicrophoneDeviceId(): string {
+    return this.microphoneDeviceId;
   }
 
   private ensureCtx(): AudioContext {
@@ -75,6 +96,11 @@ export class AudioEngine {
     this.musicGain.gain.value = this.vols.music;
     this.musicGain.connect(ctx.destination);
     return ctx;
+  }
+
+  private async resumeContext(ctx = this.ensureCtx()): Promise<void> {
+    const state = ctx.state as string;
+    if (state === "suspended" || state === "interrupted") await ctx.resume();
   }
 
   setVolumes(guide: number, music: number): void {
@@ -132,31 +158,121 @@ export class AudioEngine {
     }
   }
 
-  /** Connect the microphone as the pitch source. Throws on permission / device errors. */
+  private microphoneConstraints(raw: boolean, deviceId: string): MediaTrackConstraints {
+    return {
+      ...(deviceId === DEFAULT_MIC_DEVICE_ID
+        ? {}
+        : { deviceId: { exact: deviceId } }),
+      echoCancellation: !raw,
+      noiseSuppression: false,
+      autoGainControl: !raw,
+    };
+  }
+
+  private async acquireMicrophone(
+    raw: boolean,
+    deviceId = this.microphoneDeviceId,
+  ): Promise<{ stream: MediaStream; deviceId: string }> {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new DOMException("Microphone access is unavailable", "NotSupportedError");
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: this.microphoneConstraints(raw, deviceId),
+      });
+      return { stream, deviceId };
+    } catch (error) {
+      if (
+        deviceId === DEFAULT_MIC_DEVICE_ID ||
+        !isMissingMicrophoneError(error) ||
+        this.microphoneDeviceId !== deviceId
+      ) {
+        throw error;
+      }
+      this.microphoneDeviceId = DEFAULT_MIC_DEVICE_ID;
+      this.callbacks.onMicrophoneDeviceFallback?.();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: this.microphoneConstraints(raw, DEFAULT_MIC_DEVICE_ID),
+      });
+      return { stream, deviceId: DEFAULT_MIC_DEVICE_ID };
+    }
+  }
+
+  private startMicrophoneAcquisition(ctx: AudioContext): Promise<void> {
+    if (this.micAcquisition) return this.micAcquisition;
+    const requestedDeviceId = this.microphoneDeviceId;
+    const revision = this.micRevision;
+    const acquisition = (async () => {
+      let acquired: { stream: MediaStream; deviceId: string };
+      try {
+        acquired = await this.acquireMicrophone(false, requestedDeviceId);
+      } catch (error) {
+        if (revision !== this.micRevision || requestedDeviceId !== this.microphoneDeviceId) return;
+        throw error;
+      }
+
+      const { stream, deviceId } = acquired;
+      if (revision !== this.micRevision || deviceId !== this.microphoneDeviceId) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      const track = stream.getAudioTracks()[0] ?? null;
+      if (!track) {
+        stream.getTracks().forEach((candidate) => candidate.stop());
+        throw new DOMException("No microphone track", "NotFoundError");
+      }
+      this.micStream = stream;
+      this.micTrack = track;
+      track.addEventListener("ended", this.handleMicrophoneEnded);
+      this.micSource = ctx.createMediaStreamSource(stream);
+      this.callbacks.onMicrophoneConnected?.();
+    })().finally(() => {
+      if (this.micAcquisition === acquisition) this.micAcquisition = null;
+    });
+    this.micAcquisition = acquisition;
+    return acquisition;
+  }
+
+  /** Connect the selected microphone as the pitch source. */
   async useMic(): Promise<void> {
     const ctx = this.ensureCtx();
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("this browser has no microphone access (needs https or localhost)");
-    }
-    if (!this.micStream) {
-      this.micStream = await navigator.mediaDevices.getUserMedia({
-        // AEC keeps the backing track out of the mic; it can duck the singer, so AGC is on
-        // to lift the voice back up. Pitch detection doesn't care about absolute level.
-        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true },
-      });
+    await this.resumeContext(ctx);
+    while (!this.micStream) {
+      // AEC keeps the backing track out of the mic; AGC lifts the singer back up.
+      await this.startMicrophoneAcquisition(ctx);
     }
     // Reuse the live source so re-calls (dialogs, song stop) don't restart noise warm-up.
     if (this.micSource && this.inputNode === this.micSource) return;
-    this.micSource ??= ctx.createMediaStreamSource(this.micStream);
     this.setInput(this.micSource);
   }
 
+  /** Change the preference, reconnecting immediately when a mic is already live. */
+  async setMicrophoneDevice(deviceId: string, reconnect = true): Promise<void> {
+    const next = normalizeMicrophoneDeviceId(deviceId);
+    if (next === this.microphoneDeviceId) return;
+    const shouldReconnect = this.micStream !== null || this.micAcquisition !== null;
+    this.microphoneDeviceId = next;
+    this.releaseMic();
+    if (reconnect && shouldReconnect) await this.useMic();
+  }
+
+  private handleMicrophoneEnded = (): void => {
+    if (!this.micStream) return;
+    this.releaseMic();
+    this.microphoneDeviceId = DEFAULT_MIC_DEVICE_ID;
+    this.callbacks.onMicrophoneDisconnected?.();
+  };
+
   /** Stop and forget the mic stream (it is re-acquired with processing by useMic()). */
   private releaseMic(): void {
+    this.micRevision++;
     if (this.inputNode && this.inputNode === this.micSource) this.setInput(null);
+    this.micTrack?.removeEventListener("ended", this.handleMicrophoneEnded);
     this.micStream?.getTracks().forEach((track) => track.stop());
     this.micStream = null;
     this.micSource = null;
+    this.micTrack = null;
   }
 
   /**
@@ -166,32 +282,27 @@ export class AudioEngine {
    */
   async calibrate(options: CalibrationOptions): Promise<number | null> {
     const ctx = this.ensureCtx();
-    await ctx.resume();
+    await this.resumeContext(ctx);
     if (options.mode !== "loopback") {
       await this.useMic();
       if (!this.inputNode) return null;
       return calibrateMicDelay(ctx, this.inputNode, options);
     }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("this browser has no microphone access (needs https or localhost)");
-    }
     // Chrome can share one device's processing across streams, so start from a clean slate.
     this.releaseMic();
-    const raw = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-    });
+    const { stream: raw } = await this.acquireMicrophone(true);
     try {
       return await calibrateMicDelay(ctx, ctx.createMediaStreamSource(raw), options);
     } finally {
       raw.getTracks().forEach((track) => track.stop());
-      await this.useMic().catch(() => {});
+      await this.useMic();
     }
   }
 
   /** Stream live level + pitch from the mic until the signal aborts. */
   async testMic({ signal, onFrame }: MicTestOptions): Promise<void> {
     const ctx = this.ensureCtx();
-    await ctx.resume();
+    await this.resumeContext(ctx);
     await this.useMic();
     await new Promise<void>((resolve) => {
       const timer = setInterval(() => {
@@ -209,6 +320,7 @@ export class AudioEngine {
 
   /** Record the mic (with the same processing as singing) for a few seconds. */
   async recordMic(seconds: number, signal?: AbortSignal): Promise<Blob> {
+    await this.resumeContext();
     await this.useMic();
     const stream = this.micStream;
     if (!stream) throw new Error("microphone not available");
@@ -349,7 +461,7 @@ export class AudioEngine {
     lead: number,
   ): Promise<void> {
     const ctx = this.ensureCtx();
-    await ctx.resume();
+    await this.resumeContext(ctx);
     this.stopPlayback();
     const at = ctx.currentTime + lead;
     this.startAt = at;

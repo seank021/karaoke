@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { t, type Variant } from "@/lib/copy";
+import { microphoneFailureMessage, t, type Variant } from "@/lib/copy";
 import type { CalibrationMode, CalibrationOptions } from "@/core/calibration";
 import type { Settings } from "@/core/types";
 
@@ -42,6 +42,7 @@ export function CalibrateDialog({
   const loudAt = useRef(0);
   const [resultMs, setResultMs] = useState(0);
   const [mode, setMode] = useState<CalibrationMode>("loopback");
+  const [failureMessage, setFailureMessage] = useState<string | null>(null);
   const active = useRef<AbortController | null>(null);
 
   const cancelActive = () => {
@@ -55,6 +56,7 @@ export function CalibrateDialog({
     cancelActive();
     setState("intro");
     setStreak(0);
+    setFailureMessage(null);
     onOpenChange(false);
   };
 
@@ -66,6 +68,7 @@ export function CalibrateDialog({
     setStreak(0);
     setQuiet(false);
     setLevels(Array(BAR_COUNT).fill(0));
+    setFailureMessage(null);
     loudAt.current = performance.now();
     setState("listening");
 
@@ -98,6 +101,7 @@ export function CalibrateDialog({
         active.current === controller &&
         !(error instanceof DOMException && error.name === "AbortError")
       ) {
+        setFailureMessage(microphoneFailureMessage(error, variant));
         setState("failed");
       }
     } finally {
@@ -117,7 +121,9 @@ export function CalibrateDialog({
               "{N}",
               String(resultMs),
             )
-          : t("calibrationFailedTitle", variant);
+          : failureMessage
+            ? t("micErrorTitle", variant)
+            : t("calibrationFailedTitle", variant);
 
   return (
     <Dialog
@@ -156,7 +162,7 @@ export function CalibrateDialog({
           )}
           {state === "failed" && (
             <DialogDescription>
-              {t("calibrationFailedBody", variant)}
+              {failureMessage ?? t("calibrationFailedBody", variant)}
             </DialogDescription>
           )}
         </DialogHeader>

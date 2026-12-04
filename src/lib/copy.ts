@@ -1,5 +1,6 @@
 import type { Breakpoint } from "@/hooks/useBreakpoint";
 import type { ResultSummary } from "@/core/types";
+import { classifyMicrophoneError, type MicrophoneFailure } from "@/core/microphone";
 export type Variant = "long" | "short";
 export type CopyKey =
   | "hint"
@@ -10,6 +11,10 @@ export type CopyKey =
   | "difficultyHard"
   | "input"
   | "microphone"
+  | "microphoneDevice"
+  | "defaultMicrophone"
+  | "savedMicrophone"
+  | "unnamedMicrophone"
   | "demo"
   | "difficulty"
   | "ignoreOctave"
@@ -59,6 +64,13 @@ export type CopyKey =
   | "close"
   | "settings"
   | "micError"
+  | "micErrorTitle"
+  | "micBlocked"
+  | "micNotFound"
+  | "micInUse"
+  | "micNeedsHttps"
+  | "micUnknown"
+  | "micDisconnected"
   | "speed"
   | "abLoop"
   | "loopStart"
@@ -75,6 +87,10 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   difficultyHard: { long: "Hard", short: "Hard" },
   input: { long: "Input", short: "Input" },
   microphone: { long: "Microphone", short: "Mic" },
+  microphoneDevice: { long: "Mic device", short: "Mic device" },
+  defaultMicrophone: { long: "System default", short: "Default mic" },
+  savedMicrophone: { long: "Saved microphone", short: "Saved mic" },
+  unnamedMicrophone: { long: "Microphone {N}", short: "Mic {N}" },
   demo: { long: "Demo singer (auto)", short: "Demo" },
   difficulty: { long: "Difficulty", short: "Difficulty" },
   ignoreOctave: { long: "Ignore octave", short: "Ignore octave" },
@@ -166,6 +182,31 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   close: { long: "Close", short: "Close" },
   settings: { long: "Settings", short: "Settings" },
   micError: { long: "Microphone error: ", short: "Mic error: " },
+  micErrorTitle: { long: "Microphone error", short: "Mic error" },
+  micBlocked: {
+    long: "Microphone access is blocked. Allow microphone access in your browser's site settings, then try again.",
+    short: "Mic access is blocked. Allow it in your browser's site settings, then try again.",
+  },
+  micNotFound: {
+    long: "No microphone was found. Connect a microphone, then try again.",
+    short: "No mic was found. Connect one, then try again.",
+  },
+  micInUse: {
+    long: "The microphone is in use by another app. Close the other app or release its microphone, then try again.",
+    short: "The mic is in use by another app. Close it there, then try again.",
+  },
+  micNeedsHttps: {
+    long: "Microphone access requires HTTPS. Open this page over https:// or use localhost, then try again.",
+    short: "Mic access requires HTTPS. Use https:// or localhost, then try again.",
+  },
+  micUnknown: {
+    long: "The microphone could not be opened. Check that it is connected and allowed, then try again.",
+    short: "The mic could not be opened. Check its connection and permission, then try again.",
+  },
+  micDisconnected: {
+    long: "Microphone disconnected. Reconnect it, then press Start to use the default microphone.",
+    short: "Microphone disconnected. Reconnect it, then press Start.",
+  },
   speed: { long: "Speed", short: "Speed" },
   abLoop: { long: "A-B loop", short: "A-B loop" },
   loopStart: { long: "Loop start", short: "Start" },
@@ -173,6 +214,22 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
 };
 export function t(key: CopyKey, v: Variant): string {
   return copy[key][v];
+}
+
+const failureKeys: Record<MicrophoneFailure, CopyKey> = {
+  blocked: "micBlocked",
+  "not-found": "micNotFound",
+  "in-use": "micInUse",
+  insecure: "micNeedsHttps",
+  unknown: "micUnknown",
+};
+
+export function microphoneFailureMessage(error: unknown, variant: Variant = "long"): string {
+  const secureContext = typeof window === "undefined" ? undefined : window.isSecureContext;
+  return t(
+    failureKeys[classifyMicrophoneError(error, { secureContext })],
+    variant,
+  );
 }
 export function variantFor(bp: Breakpoint): Variant {
   return bp === "phone" ? "short" : "long";

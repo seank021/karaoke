@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { t, type Variant } from "@/lib/copy";
+import { microphoneFailureMessage, t, type Variant } from "@/lib/copy";
 import type { MicTestOptions } from "@/core/engine";
 import { hzToMidi, midiName } from "@/core/pitch";
 
@@ -59,10 +59,13 @@ export function MicTestDialog({
     if (!open) return;
     const controller = new AbortController();
     loudAt.current = performance.now();
-    setError(null);
-    setPhase("listening");
-    setLevels(Array(BAR_COUNT).fill(0));
-    setNote(null);
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return;
+      setError(null);
+      setPhase("listening");
+      setLevels(Array(BAR_COUNT).fill(0));
+      setNote(null);
+    });
     onTestMic({
       signal: controller.signal,
       onFrame: ({ rms, freq, voiced }) => {
@@ -74,19 +77,20 @@ export function MicTestDialog({
       },
     }).catch((e: unknown) => {
       if (!controller.signal.aborted) {
-        setError(e instanceof Error ? e.message : "Couldn't open the microphone.");
+        setError(microphoneFailureMessage(e, variant));
       }
     });
     return () => {
       controller.abort();
       stopPlayback();
     };
-  }, [open, onTestMic]);
+  }, [open, onTestMic, variant]);
 
   const recordAndPlay = async () => {
     stopPlayback();
     const controller = new AbortController();
     recording.current = controller;
+    setError(null);
     setPhase("recording");
     try {
       const blob = await onRecordMic(RECORD_SECONDS, controller.signal);
@@ -101,7 +105,7 @@ export function MicTestDialog({
       await el.play();
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) {
-        setError(e instanceof Error ? e.message : "Recording failed.");
+        setError(microphoneFailureMessage(e, variant));
       }
       setPhase("listening");
     }

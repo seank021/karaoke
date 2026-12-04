@@ -15,6 +15,8 @@ import type { Settings } from "@/core/types";
 import { t, type Variant } from "@/lib/copy";
 import { AudioLines, Timer } from "lucide-react";
 import { clampLoop } from "@/core/loop";
+import { DEFAULT_MIC_DEVICE_ID } from "@/core/microphone";
+import type { MicrophoneOption } from "@/hooks/useKaraoke";
 export interface SettingsControlsProps {
   settings: Settings;
   onSettingsChange(patch: Partial<Settings>): void;
@@ -24,6 +26,9 @@ export interface SettingsControlsProps {
   songDuration: number;
   onCalibrate(): void;
   onTestMic(): void;
+  microphones: MicrophoneOption[];
+  microphoneDeviceId: string;
+  onMicrophoneChange(deviceId: string): void;
 }
 export function SettingsControls({
   settings,
@@ -34,7 +39,21 @@ export function SettingsControls({
   songDuration,
   onCalibrate,
   onTestMic,
+  microphones,
+  microphoneDeviceId,
+  onMicrophoneChange,
 }: SettingsControlsProps) {
+  const microphoneOptions = [
+    { value: DEFAULT_MIC_DEVICE_ID, label: t("defaultMicrophone", variant) },
+    ...(microphoneDeviceId !== DEFAULT_MIC_DEVICE_ID &&
+    !microphones.some((device) => device.deviceId === microphoneDeviceId)
+      ? [{ value: microphoneDeviceId, label: t("savedMicrophone", variant) }]
+      : []),
+    ...microphones.map((device, index) => ({
+      value: device.deviceId,
+      label: device.label || t("unnamedMicrophone", variant).replace("{N}", String(index + 1)),
+    })),
+  ];
   const formatTime = (seconds: number) => {
     const total = Math.floor(seconds);
     return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
@@ -172,6 +191,13 @@ export function SettingsControls({
             (value) =>
               onSettingsChange({ inputMode: value as Settings["inputMode"] }),
           )}
+          {toolbarSelect(
+            t("microphoneDevice", variant),
+            "w-48",
+            microphoneDeviceId,
+            microphoneOptions,
+            onMicrophoneChange,
+          )}
           {speedControl}
           {toolbarSelect(
             t("difficulty", variant),
@@ -297,6 +323,12 @@ export function SettingsControls({
           ],
           (value) =>
             onSettingsChange({ inputMode: value as Settings["inputMode"] }),
+        )}
+        {selectField(
+          t("microphoneDevice", variant),
+          microphoneDeviceId,
+          microphoneOptions,
+          onMicrophoneChange,
         )}
         {stacked && settings.inputMode === "mic" && (
           <Button

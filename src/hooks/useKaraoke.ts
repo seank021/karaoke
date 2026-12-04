@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { parseVariants } from "@/modes/variants";
 import { KaraokeSession } from "@/core/session";
 import { renderResultImage } from "@/core/render/resultImage";
@@ -14,6 +14,12 @@ import {
   type Song,
   type SongEntry,
 } from "@/core/types";
+import { DEFAULT_MIC_DEVICE_ID, normalizeMicrophoneDeviceId } from "@/core/microphone";
+import {
+  parseStoredPreferences,
+  serializeStoredPreferences,
+  SETTINGS_STORAGE_KEY,
+} from "@/core/settingsStorage";
 
 const DEMO_SONG_URL = "/songs/demo-twinkle/twinkle.txt";
 const AUDIO_EXT = /\.(mp3|ogg|m4a|wav|opus|webm|flac)$/i;
@@ -21,15 +27,43 @@ const AUDIO_EXT = /\.(mp3|ogg|m4a|wav|opus|webm|flac)$/i;
 const songLabel = (e: SongEntry) =>
   `${e.song.artist ? `${e.song.artist} – ` : ""}${e.song.title}${e.audioBuffer ? "" : " (synth guide)"}`;
 
+export interface MicrophoneOption {
+  deviceId: string;
+  label: string;
+}
+
+async function enumerateMicrophones(): Promise<MicrophoneOption[]> {
+  if (!navigator.mediaDevices?.enumerateDevices) return [];
+  const seen = new Set<string>();
+  return (await navigator.mediaDevices.enumerateDevices())
+    .filter((device) => device.kind === "audioinput")
+    .filter((device) => {
+      if (!device.deviceId || device.deviceId === DEFAULT_MIC_DEVICE_ID || seen.has(device.deviceId)) {
+        return false;
+      }
+      seen.add(device.deviceId);
+      return true;
+    })
+    .map((device) => ({ deviceId: device.deviceId, label: device.label }));
+}
+
 /** Owns the karaoke session and all UI-facing state (songs, settings, results). */
 export function useKaraoke() {
   const [entries, setEntries] = useState<SongEntry[]>([]);
   const [songId, setSongId] = useState<string | null>(null);
-  const [settings, setSettingsState] = useState<Settings>(DEFAULT_SETTINGS);
+  const [settings, setSettingsState] = useState<Settings>(() => ({
+    ...DEFAULT_SETTINGS,
+    loop: { ...DEFAULT_SETTINGS.loop },
+  }));
+  const [microphones, setMicrophones] = useState<MicrophoneOption[]>([]);
+  const [microphoneDeviceId, setMicrophoneDeviceId] = useState(DEFAULT_MIC_DEVICE_ID);
+  const [devicesEnumerated, setDevicesEnumerated] = useState(false);
+  const [storageReady, setStorageReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [result, setResult] = useState<ResultData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [canSave, setCanSave] = useState(false);
+  const hasSavedGuideVolume = useRef(false);
 
   const [session] = useState(
     () =>
@@ -46,11 +80,16 @@ export function useKaraoke() {
           }
         },
         onError: setError,
+        onMicrophoneConnected: () => {
+          void enumerateMicrophones().then(setMicrophones).catch(() => {});
+        },
+        onMicrophoneDeviceFallback: () => setMicrophoneDeviceId(DEFAULT_MIC_DEVICE_ID),
       }),
   );
 
   const updateSettings = useCallback(
     (patch: Partial<Settings>) => {
+      if (patch.guideVol !== undefined) hasSavedGuideVolume.current = true;
       setSettingsState((prev) => ({ ...prev, ...patch }));
       session.setSettings(patch);
     },
@@ -63,10 +102,98 @@ export function useKaraoke() {
       setSongId(entry.id);
       setResult(null);
       setCanSave(false);
-      // With a real backing track the synthesized guide is only a helper, so start it quieter.
-      updateSettings({ guideVol: entry.audioBuffer ? 0.15 : 0.5 });
+      // A saved mix wins; first-time users get a quieter guide over a real backing track.
+      if (!hasSavedGuideVolume.current) {
+        const guideVol = entry.audioBuffer ? 0.15 : 0.5;
+        setSettingsState((previous) => ({ ...previous, guideVol }));
+        session.setSettings({ guideVol });
+      }
     },
-    [session, updateSettings],
+    [session],
+  );
+
+  // Browser storage is read only after hydration, so the server and first client render match.
+  useEffect(() => {
+    let cancelled = false;
+    let raw: string | null = null;
+    try {
+      raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+    } catch {
+      // Privacy modes and sandboxed frames may make storage unavailable.
+    }
+    const loaded = parseStoredPreferences(raw);
+    queueMicrotask(() => {
+      if (cancelled) return;
+      hasSavedGuideVolume.current = loaded.hasStoredSettings;
+      setSettingsState(loaded.settings);
+      session.setSettings(loaded.settings);
+      setMicrophoneDeviceId(loaded.microphoneDeviceId);
+      void session.setMicrophoneDevice(loaded.microphoneDeviceId);
+      setStorageReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      window.localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        serializeStoredPreferences(settings, microphoneDeviceId),
+      );
+    } catch {
+      // Settings remain usable for this tab when storage is unavailable.
+    }
+  }, [settings, microphoneDeviceId, storageReady]);
+
+  useEffect(() => {
+    const mediaDevices = navigator.mediaDevices;
+    let cancelled = false;
+    const refresh = () => {
+      void enumerateMicrophones()
+        .then((devices) => {
+          if (cancelled) return;
+          setMicrophones(devices);
+          setDevicesEnumerated(true);
+        })
+        .catch(() => {
+          if (!cancelled) setDevicesEnumerated(true);
+        });
+    };
+    refresh();
+    mediaDevices?.addEventListener("devicechange", refresh);
+    return () => {
+      cancelled = true;
+      mediaDevices?.removeEventListener("devicechange", refresh);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady || !devicesEnumerated || microphoneDeviceId === DEFAULT_MIC_DEVICE_ID) return;
+    // Before permission is granted browsers may expose audio inputs without device IDs.
+    // An empty filtered list therefore does not prove that the saved device disappeared.
+    if (microphones.length === 0) return;
+    if (microphones.some((device) => device.deviceId === microphoneDeviceId)) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setMicrophoneDeviceId(DEFAULT_MIC_DEVICE_ID);
+      void session.setMicrophoneDevice(DEFAULT_MIC_DEVICE_ID);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [devicesEnumerated, microphoneDeviceId, microphones, session, storageReady]);
+
+  const selectMicrophone = useCallback(
+    (deviceId: string) => {
+      const next = normalizeMicrophoneDeviceId(deviceId);
+      setMicrophoneDeviceId(next);
+      void session.setMicrophoneDevice(next);
+    },
+    [session],
   );
 
   const addSong = useCallback(
@@ -189,6 +316,9 @@ export function useKaraoke() {
     songId,
     settings,
     updateSettings,
+    microphones,
+    microphoneDeviceId,
+    selectMicrophone,
     playing,
     result,
     closeResult: () => setResult(null),
