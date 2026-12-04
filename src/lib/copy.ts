@@ -84,7 +84,12 @@ export type CopyKey =
   | "speed"
   | "abLoop"
   | "loopStart"
-  | "loopEnd";
+  | "loopEnd"
+  | "replayTake"
+  | "hearVoice"
+  | "replayNoAudio"
+  | "replayWrongSong"
+  | "replayInvalidFile";
 const copy: Record<CopyKey, Record<Variant, string>> = {
   hint: {
     long: "Use headphones so the backing track does not leak into the mic and confuse pitch detection. · You can also drag and drop song files onto this window.",
@@ -246,6 +251,20 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   abLoop: { long: "A-B loop", short: "A-B loop" },
   loopStart: { long: "Loop start", short: "Start" },
   loopEnd: { long: "Loop end", short: "End" },
+  replayTake: { long: "Replay take", short: "Replay" },
+  hearVoice: { long: "Hear voice", short: "Hear voice" },
+  replayNoAudio: {
+    long: "This take file has no audio and cannot be replayed.",
+    short: "This take file has no audio.",
+  },
+  replayWrongSong: {
+    long: "This take is for \"{title}\". Load that song first to replay it.",
+    short: "Load \"{title}\" to replay this take.",
+  },
+  replayInvalidFile: {
+    long: "Could not read take file: {reason}",
+    short: "Could not read take file.",
+  },
 };
 export function t(key: CopyKey, v: Variant): string {
   return copy[key][v];

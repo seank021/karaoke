@@ -1,4 +1,5 @@
 "use client";
+import { useRef } from "react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Settings } from "@/core/types";
 import { t, type Variant } from "@/lib/copy";
-import { AudioLines, Timer } from "lucide-react";
+import { AudioLines, RotateCcw, Timer } from "lucide-react";
 import { clampLoop } from "@/core/loop";
 import { DEFAULT_MIC_DEVICE_ID } from "@/core/microphone";
 import type { MicrophoneOption } from "@/hooks/useKaraoke";
@@ -31,6 +32,9 @@ export interface SettingsControlsProps {
   microphoneDeviceId: string;
   onMicrophoneChange(deviceId: string): void;
   latencySource: LatencySource;
+  onReplayTake(file: File): void;
+  hearReplayVoice: boolean;
+  onHearReplayVoiceChange(enabled: boolean): void;
 }
 export function SettingsControls({
   settings,
@@ -45,7 +49,24 @@ export function SettingsControls({
   microphoneDeviceId,
   onMicrophoneChange,
   latencySource,
+  onReplayTake,
+  hearReplayVoice,
+  onHearReplayVoiceChange,
 }: SettingsControlsProps) {
+  const replayInputRef = useRef<HTMLInputElement | null>(null);
+  const replayFileInput = (
+    <input
+      ref={replayInputRef}
+      type="file"
+      accept=".zip,.json,application/zip,application/json"
+      className="hidden"
+      onChange={(e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (file) onReplayTake(file);
+      }}
+    />
+  );
   const latencyText = t(
     latencySource === "calibrated" ? "latencyCalibrated" : "latencyEstimated",
     variant,
@@ -266,7 +287,7 @@ export function SettingsControls({
         <div className="flex min-w-80 flex-1 items-center gap-3">
           {loopControl}
         </div>
-        <div className="flex shrink-0 items-center gap-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="h-5 w-px bg-border" />
           <div className="flex items-center gap-3">
             <span className={groupLabel}>{t("mixGroup", variant)}</span>
@@ -286,6 +307,34 @@ export function SettingsControls({
               0.05,
               (musicVol) => onSettingsChange({ musicVol }),
             )}
+          </div>
+          <div className="h-5 w-px bg-border" />
+          <div className="flex items-center gap-3">
+            {replayFileInput}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8"
+              disabled={playing}
+              onClick={() => replayInputRef.current?.click()}
+            >
+              <RotateCcw className="size-3.5" />
+              {t("replayTake", variant)}
+            </Button>
+            <div className="flex h-8 items-center gap-2">
+              <label
+                htmlFor="hear-replay-voice"
+                className="text-xs text-muted-foreground whitespace-nowrap"
+              >
+                {t("hearVoice", variant)}
+              </label>
+              <Switch
+                id="hear-replay-voice"
+                checked={hearReplayVoice}
+                onCheckedChange={onHearReplayVoiceChange}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -459,6 +508,34 @@ export function SettingsControls({
       </div>
       <div className={group}>{speedControl}</div>
       <div className={group}>{loopControl}</div>
+      <div className={stacked ? "flex flex-col gap-3" : "flex items-center gap-3"}>
+        {replayFileInput}
+        <Button
+          type="button"
+          variant="outline"
+          className={stacked ? "h-11 w-full sm:h-9" : "h-9"}
+          disabled={playing}
+          onClick={() => replayInputRef.current?.click()}
+        >
+          <RotateCcw className="size-3.5" />
+          {t("replayTake", variant)}
+        </Button>
+        <div
+          className={`${stacked ? "flex items-center justify-between" : "flex items-center gap-2"} min-h-11`}
+        >
+          <Label
+            htmlFor="hear-replay-voice"
+            className="text-sm text-muted-foreground whitespace-nowrap"
+          >
+            {t("hearVoice", variant)}
+          </Label>
+          <Switch
+            id="hear-replay-voice"
+            checked={hearReplayVoice}
+            onCheckedChange={onHearReplayVoiceChange}
+          />
+        </div>
+      </div>
     </div>
   );
 }

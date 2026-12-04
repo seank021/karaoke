@@ -38,6 +38,9 @@ export interface ControlBarProps {
   microphoneDeviceId: string;
   onMicrophoneChange(deviceId: string): void;
   latencySource: LatencySource;
+  onReplayTake(file: File): void;
+  hearReplayVoice: boolean;
+  onHearReplayVoiceChange(enabled: boolean): void;
 }
 export function ControlBar(props: ControlBarProps) {
   const bp = useBreakpoint();
@@ -97,6 +100,12 @@ export function ControlBar(props: ControlBarProps) {
       microphoneDeviceId={props.microphoneDeviceId}
       onMicrophoneChange={props.onMicrophoneChange}
       latencySource={props.latencySource}
+      onReplayTake={(file) => {
+        setSettingsOpen(false);
+        props.onReplayTake(file);
+      }}
+      hearReplayVoice={props.hearReplayVoice}
+      onHearReplayVoiceChange={props.onHearReplayVoiceChange}
     />
   );
   return (
@@ -164,6 +173,9 @@ export function ControlBar(props: ControlBarProps) {
             microphoneDeviceId={props.microphoneDeviceId}
             onMicrophoneChange={props.onMicrophoneChange}
             latencySource={props.latencySource}
+            onReplayTake={props.onReplayTake}
+            hearReplayVoice={props.hearReplayVoice}
+            onHearReplayVoiceChange={props.onHearReplayVoiceChange}
           />
         </header>
       ) : bp === "tablet" ? (

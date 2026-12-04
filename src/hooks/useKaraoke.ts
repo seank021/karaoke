@@ -21,6 +21,12 @@ import {
   SETTINGS_STORAGE_KEY,
 } from "@/core/settingsStorage";
 import {
+  matchesTakeSong,
+  parseTakeFile,
+  replaySettingsFromTake,
+} from "@/core/take";
+import { t } from "@/lib/copy";
+import {
   type CalibratedLatencies,
   DEFAULT_OUTPUT_DEVICE_ID,
   latencySetupKey,
@@ -83,17 +89,21 @@ export function useKaraoke() {
   const [legacyLatency, setLegacyLatency] = useState<number | null>(null);
   const [latencySource, setLatencySource] = useState<LatencySource>("estimated");
   const [playing, setPlaying] = useState(false);
+  const [replaying, setReplaying] = useState(false);
+  const [hearReplayVoice, setHearReplayVoice] = useState(true);
   const [result, setResult] = useState<ResultData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [canSave, setCanSave] = useState(false);
   const hasSavedGuideVolume = useRef(false);
+  const wasPlayingRef = useRef(false);
+  const savedSettingsBeforeReplayRef = useRef<Settings | null>(null);
 
   const [session] = useState(
     () =>
       new KaraokeSession({
-        onFinish: (r) => {
+        onFinish: (r, meta) => {
           setResult(r);
-          setCanSave(true);
+          setCanSave(!meta?.replaying);
         },
         onPlayingChange: (p) => {
           setPlaying(p);
@@ -109,6 +119,21 @@ export function useKaraoke() {
         onMicrophoneDeviceFallback: () => setMicrophoneDeviceId(DEFAULT_MIC_DEVICE_ID),
       }),
   );
+
+  useEffect(() => {
+    const wasPlaying = wasPlayingRef.current;
+    wasPlayingRef.current = playing;
+    if (!wasPlaying || playing || !replaying) return;
+    queueMicrotask(() => {
+      setReplaying(false);
+      const saved = savedSettingsBeforeReplayRef.current;
+      savedSettingsBeforeReplayRef.current = null;
+      if (saved) {
+        setSettingsState(saved);
+        session.restoreSettingsAfterReplay(saved);
+      }
+    });
+  }, [playing, replaying, session]);
 
   useEffect(() => () => session.release(), [session]);
 
@@ -164,7 +189,7 @@ export function useKaraoke() {
   }, [session]);
 
   useEffect(() => {
-    if (!storageReady) return;
+    if (!storageReady || replaying) return;
     try {
       window.localStorage.setItem(
         SETTINGS_STORAGE_KEY,
@@ -173,7 +198,7 @@ export function useKaraoke() {
     } catch {
       // Settings remain usable for this tab when storage is unavailable.
     }
-  }, [calibratedLatencies, settings, microphoneDeviceId, storageReady]);
+  }, [calibratedLatencies, settings, microphoneDeviceId, replaying, storageReady]);
 
   useEffect(() => {
     const mediaDevices = navigator.mediaDevices;
@@ -215,7 +240,7 @@ export function useKaraoke() {
     queueMicrotask(() => {
       // A running context can expose a better estimate, but scoring must keep the
       // latency it started with. The playing-state change retries this when idle.
-      if (cancelled || session.playing) return;
+      if (cancelled || session.playing || replaying) return;
       if (available !== calibratedLatencies) {
         setCalibratedLatencies(available);
         setLegacyLatency(null);
@@ -243,6 +268,7 @@ export function useKaraoke() {
     deviceRevision,
     latencyRevision,
     playing,
+    replaying,
   ]);
 
   useEffect(() => {
@@ -330,11 +356,15 @@ export function useKaraoke() {
   const startStop = useCallback(() => {
     if (session.playing) session.stop(true);
     else {
-      void session.start().then(() => {
+      const micName =
+        microphoneDeviceId === DEFAULT_MIC_DEVICE_ID
+          ? "System default"
+          : microphones.find((m) => m.deviceId === microphoneDeviceId)?.label || microphoneDeviceId;
+      void session.start({ micName }).then(() => {
         setLatencyRevision((revision) => revision + 1);
       });
     }
-  }, [session]);
+  }, [microphoneDeviceId, microphones, session]);
 
   const calibrate = useCallback(
     async (options: CalibrationOptions) => {
@@ -378,19 +408,85 @@ export function useKaraoke() {
     [session],
   );
 
-  const saveTake = useCallback(() => {
-    const take = session.exportTake({
+  const saveTake = useCallback(async () => {
+    const micName =
+      microphoneDeviceId === DEFAULT_MIC_DEVICE_ID
+        ? "System default"
+        : microphones.find((m) => m.deviceId === microphoneDeviceId)?.label || microphoneDeviceId;
+    const take = await session.exportTake({
       route: window.location.pathname,
       variants: parseVariants(new URLSearchParams(window.location.search).get("v")),
+      micName,
     });
     if (!take) return;
-    const url = URL.createObjectURL(new Blob([JSON.stringify(take.data)], { type: "application/json" }));
+    const url = URL.createObjectURL(take.blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = take.filename;
     a.click();
     URL.revokeObjectURL(url);
-  }, [session]);
+  }, [microphoneDeviceId, microphones, session]);
+
+  const replayTake = useCallback(
+    async (file: File) => {
+      if (session.playing) return;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const parsed = parseTakeFile(file.name, bytes);
+        if (parsed.kind === "no-audio") {
+          setError(t("replayNoAudio", "long"));
+          return;
+        }
+        const currentEntry = entries.find((e) => e.id === songId);
+        const match =
+          currentEntry && matchesTakeSong(currentEntry.song, parsed.data.song)
+            ? currentEntry
+            : entries.find((e) => matchesTakeSong(e.song, parsed.data.song));
+        if (!match) {
+          setError(t("replayWrongSong", "long").replace("{title}", parsed.data.song.title));
+          return;
+        }
+        if (match.id !== songId) {
+          selectEntry(match);
+        }
+        const voiceBuffer = await session.decodeAudio(parsed.audioBytes.slice().buffer);
+        const saved: Settings = { ...settings, loop: { ...settings.loop } };
+        savedSettingsBeforeReplayRef.current = saved;
+        setReplaying(true);
+        setSettingsState(replaySettingsFromTake(parsed.data, saved));
+        await session.startReplay(parsed.data, voiceBuffer, hearReplayVoice);
+        if (!session.playing) {
+          setReplaying(false);
+          savedSettingsBeforeReplayRef.current = null;
+          setSettingsState(saved);
+          session.restoreSettingsAfterReplay(saved);
+        }
+      } catch (e) {
+        const saved = savedSettingsBeforeReplayRef.current;
+        if (saved) {
+          setReplaying(false);
+          savedSettingsBeforeReplayRef.current = null;
+          setSettingsState(saved);
+          session.restoreSettingsAfterReplay(saved);
+        }
+        setError(
+          t("replayInvalidFile", "long").replace(
+            "{reason}",
+            e instanceof Error ? e.message : String(e),
+          ),
+        );
+      }
+    },
+    [entries, hearReplayVoice, selectEntry, session, settings, songId],
+  );
+
+  const updateHearReplayVoice = useCallback(
+    (enabled: boolean) => {
+      setHearReplayVoice(enabled);
+      session.setHearReplayVoice(enabled);
+    },
+    [session],
+  );
 
   const saveImage = useCallback(async () => {
     const rs = session.getRenderState();
@@ -428,6 +524,10 @@ export function useKaraoke() {
     latencySource,
     selectMicrophone,
     playing,
+    replaying,
+    hearReplayVoice,
+    onHearReplayVoiceChange: updateHearReplayVoice,
+    replayTake,
     result,
     closeResult: () => setResult(null),
     error,

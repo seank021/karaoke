@@ -206,3 +206,10 @@ export interface ResultSummary {
   tooLow: number; // notes
   voicedPct: number; // 0..100
 }
+
+/** Recorded microphone audio from a take, aligned to song time. */
+export interface RecordedTakeAudio {
+  blob: Blob;
+  mimeType: string;
+  startSongTime: number;
+}

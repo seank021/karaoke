@@ -8,10 +8,16 @@ import type {
   InputProfile,
   PitchReading,
   PitchResult,
+  RecordedTakeAudio,
   Song,
 } from "@/core/types";
 import { SimpleFilter, SoundTouch, WebAudioBufferSource } from "soundtouchjs";
 import { elapsedToSongTime, songToBufferTime, songToContextTime } from "@/core/loop";
+import {
+  computeReplayAudioTiming,
+  pickRecordingMimeType,
+  TAKE_AUDIO_BITRATE,
+} from "@/core/take";
 import {
   DEFAULT_MIC_DEVICE_ID,
   isMissingMicrophoneError,
@@ -118,6 +124,12 @@ export class AudioEngine {
   private floorWarmUntil = 0;
   private guideGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  private replayGain: GainNode | null = null;
+  private replayActive = false;
+  private takeRecorder: MediaRecorder | null = null;
+  private takeRecordingPromise: Promise<RecordedTakeAudio | null> | null = null;
+  private takeRecording: RecordedTakeAudio | null = null;
+  private takeRecordingCancelled = false;
   private inputNode: AudioNode | null = null;
   private micStream: MediaStream | null = null;
   private micSource: MediaStreamAudioSourceNode | null = null;
@@ -195,6 +207,9 @@ export class AudioEngine {
     this.musicGain = ctx.createGain();
     this.musicGain.gain.value = this.vols.music;
     this.musicGain.connect(ctx.destination);
+    this.replayGain = ctx.createGain();
+    this.replayGain.gain.value = 1;
+    this.replayGain.connect(ctx.destination);
     return ctx;
   }
 
@@ -657,6 +672,85 @@ export class AudioEngine {
     this.pausedT = t;
   }
 
+  private startTakeRecording(ctx: AudioContext): void {
+    const stream = this.micStream;
+    if (!stream || typeof MediaRecorder === "undefined") return;
+    const mimeType = pickRecordingMimeType();
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, {
+        ...(mimeType ? { mimeType } : {}),
+        audioBitsPerSecond: TAKE_AUDIO_BITRATE,
+      });
+    } catch {
+      recorder = new MediaRecorder(stream);
+    }
+
+    const chunks: Blob[] = [];
+    let startSongTime = this.songTimeAt(ctx.currentTime);
+    this.takeRecordingCancelled = false;
+    this.takeRecording = null;
+    this.takeRecorder = recorder;
+
+    recorder.onstart = () => {
+      startSongTime = this.songTimeAt(ctx.currentTime);
+    };
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+
+    this.takeRecordingPromise = new Promise<RecordedTakeAudio | null>((resolve) => {
+      const finish = (cancelled: boolean) => {
+        if (this.takeRecorder === recorder) this.takeRecorder = null;
+        if (cancelled || chunks.length === 0) {
+          this.takeRecording = null;
+          resolve(null);
+          return;
+        }
+        const resolvedMime = recorder.mimeType || mimeType || "audio/webm";
+        const recorded: RecordedTakeAudio = {
+          blob: new Blob(chunks, { type: resolvedMime }),
+          mimeType: resolvedMime,
+          startSongTime,
+        };
+        this.takeRecording = recorded;
+        resolve(recorded);
+      };
+      recorder.onerror = () => finish(true);
+      recorder.onstop = () => finish(this.takeRecordingCancelled);
+    });
+
+    recorder.start();
+  }
+
+  private stopTakeRecording(cancel: boolean): void {
+    if (cancel) this.takeRecordingCancelled = true;
+    const recorder = this.takeRecorder;
+    if (recorder && recorder.state !== "inactive") {
+      try {
+        recorder.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+  }
+
+  /** Wait for any active take recording to finalize and return its audio blob. */
+  async getRecordedTakeAudio(): Promise<RecordedTakeAudio | null> {
+    if (this.takeRecordingPromise) return this.takeRecordingPromise;
+    return this.takeRecording;
+  }
+
+  clearRecordedTakeAudio(): void {
+    this.stopTakeRecording(true);
+    this.takeRecording = null;
+    this.takeRecordingPromise = null;
+  }
+
+  setReplayVoiceGain(enabled: boolean): void {
+    if (this.replayGain) this.replayGain.gain.value = enabled ? 1 : 0;
+  }
+
   /** Begin playback. In "mic" mode the mic must already be connected via useMic(). */
   async startPlayback(
     song: Song,
@@ -677,6 +771,36 @@ export class AudioEngine {
     await this.beginPlayback(song, audioBuffer, mode, options, 0.02);
   }
 
+  /** Begin replaying a previously recorded voice buffer through the pitch pipeline. */
+  async startReplayPlayback(
+    song: Song,
+    backingBuffer: AudioBuffer | null,
+    voiceBuffer: AudioBuffer,
+    options: {
+      rate: number;
+      from: number;
+      recordingStartSongTime: number;
+      hearVoice: boolean;
+    },
+  ): Promise<void> {
+    await this.beginReplayPlayback(song, backingBuffer, voiceBuffer, options, 0.4);
+  }
+
+  /** Restart replay from a loop boundary without adding another count-in. */
+  async restartReplayPlayback(
+    song: Song,
+    backingBuffer: AudioBuffer | null,
+    voiceBuffer: AudioBuffer,
+    options: {
+      rate: number;
+      from: number;
+      recordingStartSongTime: number;
+      hearVoice: boolean;
+    },
+  ): Promise<void> {
+    await this.beginReplayPlayback(song, backingBuffer, voiceBuffer, options, 0.02);
+  }
+
   private async beginPlayback(
     song: Song,
     audioBuffer: AudioBuffer | null,
@@ -688,6 +812,7 @@ export class AudioEngine {
     await this.resumeContext(ctx);
     await this.ensurePitchPipeline(ctx);
     this.stopPlayback();
+    this.clearRecordedTakeAudio();
     const at = ctx.currentTime + lead;
     this.startAt = at;
     this.rate = options.rate;
@@ -709,11 +834,71 @@ export class AudioEngine {
     }
     this.scheduleGuide(song, at, options.from, options.rate);
     if (mode === "auto") this.scheduleAutoSinger(song, at, options.from, options.rate);
+    else if (mode === "mic") this.startTakeRecording(ctx);
+    this._playing = true;
+  }
+
+  private async beginReplayPlayback(
+    song: Song,
+    backingBuffer: AudioBuffer | null,
+    voiceBuffer: AudioBuffer,
+    options: {
+      rate: number;
+      from: number;
+      recordingStartSongTime: number;
+      hearVoice: boolean;
+    },
+    lead: number,
+  ): Promise<void> {
+    const ctx = this.ensureCtx();
+    await this.resumeContext(ctx);
+    await this.ensurePitchPipeline(ctx);
+    this.stopPlayback();
+    this.clearRecordedTakeAudio();
+    const at = ctx.currentTime + lead;
+    this.startAt = at;
+    this.rate = options.rate;
+    this.offset = options.from;
+    this.playbackTimelines.push({
+      observedFrom: ctx.currentTime,
+      startAt: at,
+      offset: options.from,
+      rate: options.rate,
+    });
+    this.playbackTimelines = this.playbackTimelines.slice(-8);
+    this.resetPitchAnalysis();
+    if (backingBuffer) {
+      const src = ctx.createBufferSource();
+      src.buffer = backingBuffer;
+      src.connect(this.musicGain!);
+      src.start(at, songToBufferTime(options.from, options.rate));
+      this.scheduled.push(src);
+    }
+    this.scheduleGuide(song, at, options.from, options.rate);
+
+    const voiceSrc = ctx.createBufferSource();
+    voiceSrc.buffer = voiceBuffer;
+    this.setInput(voiceSrc);
+    this.setReplayVoiceGain(options.hearVoice);
+    voiceSrc.connect(this.replayGain!);
+    const timing = computeReplayAudioTiming(
+      ctx.currentTime,
+      at,
+      options.from,
+      options.rate,
+      options.recordingStartSongTime,
+    );
+    if (timing.bufferOffset < voiceBuffer.duration) {
+      voiceSrc.start(timing.when, timing.bufferOffset);
+    }
+    this.scheduled.push(voiceSrc);
+    this.replayActive = true;
     this._playing = true;
   }
 
   stopPlayback(): void {
     if (this._playing) this.pausedT = this.now();
+    this.stopTakeRecording(false);
     for (const n of [...this.scheduled, ...this.autoNodes]) {
       try {
         n.stop();
@@ -725,6 +910,10 @@ export class AudioEngine {
     if (this.autoNodes.length) {
       this.setInput(null);
       this.autoNodes = [];
+    }
+    if (this.replayActive) {
+      this.setInput(null);
+      this.replayActive = false;
     }
     this._playing = false;
   }
@@ -785,6 +974,7 @@ export class AudioEngine {
   /** Release browser audio resources when the owning session unmounts. */
   release(): void {
     this.stopPlayback();
+    this.clearRecordedTakeAudio();
     this.releaseMic();
     this.pitchWorker?.terminate();
     this.pitchWorker = null;

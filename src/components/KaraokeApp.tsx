@@ -41,6 +41,9 @@ export function KaraokeApp() {
         microphoneDeviceId={k.microphoneDeviceId}
         onMicrophoneChange={k.selectMicrophone}
         latencySource={k.latencySource}
+        onReplayTake={k.replayTake}
+        hearReplayVoice={k.hearReplayVoice}
+        onHearReplayVoiceChange={k.onHearReplayVoiceChange}
       />
 
       {k.settings.inputMode === "mic" && k.settings.latency > HIGH_LATENCY_SECONDS && (
