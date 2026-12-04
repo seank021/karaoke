@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { microphoneFailureMessage, t, type Variant } from "@/lib/copy";
 import type { CalibrationMode, CalibrationOptions } from "@/core/calibration";
-import type { Settings } from "@/core/types";
 
 const BAR_COUNT = 40;
 const QUIET_AFTER_MS = 3000;
@@ -24,7 +23,6 @@ export interface CalibrateDialogProps {
   variant: Variant;
   onOpenChange(open: boolean): void;
   onCalibrate(options: CalibrationOptions): Promise<number | null>;
-  onSettingsChange(patch: Partial<Settings>): void;
 }
 
 export function CalibrateDialog({
@@ -32,7 +30,6 @@ export function CalibrateDialog({
   variant,
   onOpenChange,
   onCalibrate,
-  onSettingsChange,
 }: CalibrateDialogProps) {
   const [state, setState] = useState<CalibrationState>("intro");
   const [streak, setStreak] = useState(0);
@@ -93,7 +90,6 @@ export function CalibrateDialog({
         setState("failed");
         return;
       }
-      onSettingsChange({ latency: result });
       setResultMs(Math.round(result * 1000));
       setState("result");
     } catch (error) {

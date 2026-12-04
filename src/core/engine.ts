@@ -12,6 +12,7 @@ import {
   isMissingMicrophoneError,
   normalizeMicrophoneDeviceId,
 } from "@/core/microphone";
+import { estimateLatencySeconds } from "@/core/latency";
 
 const stretchedBuffers = new WeakMap<AudioBuffer, Map<number, Promise<AudioBuffer>>>();
 const INPUT_SETTING_KEYS = [
@@ -72,6 +73,8 @@ export function shouldTrackNoiseFloor(
 
 export interface MicTestOptions {
   signal?: AbortSignal;
+  /** Called after the audio context and microphone are both running. */
+  onStarted?(): void;
   /** Called ~25x/s with the live input loudness (RMS) and detected pitch. */
   onFrame(frame: { rms: number; freq: number | null; voiced: boolean }): void;
 }
@@ -129,6 +132,23 @@ export class AudioEngine {
   }
   get hasMic(): boolean {
     return this.micStream != null;
+  }
+
+  /** Best current browser estimate of the complete output + input audio path. */
+  get estimatedLatency(): number {
+    const ctx = this.ensureCtx();
+    return estimateLatencySeconds({
+      outputLatency: ctx.outputLatency,
+      baseLatency: ctx.baseLatency,
+      inputLatency: (this.micTrack?.getSettings() as
+        | (MediaTrackSettings & { latency?: number })
+        | undefined)?.latency,
+    });
+  }
+
+  /** Non-default output selected on browsers that expose AudioContext.sinkId. */
+  get outputSinkId(): string | undefined {
+    return (this.ctx as (AudioContext & { sinkId?: string }) | null)?.sinkId;
   }
 
   get selectedMicrophoneDeviceId(): string {
@@ -390,10 +410,11 @@ export class AudioEngine {
   }
 
   /** Stream live level + pitch from the mic until the signal aborts. */
-  async testMic({ signal, onFrame }: MicTestOptions): Promise<void> {
+  async testMic({ signal, onStarted, onFrame }: MicTestOptions): Promise<void> {
     const ctx = this.ensureCtx();
     await this.resumeContext(ctx);
     await this.useMic();
+    onStarted?.();
     await new Promise<void>((resolve) => {
       const timer = setInterval(() => {
         const r = this.readPitch();

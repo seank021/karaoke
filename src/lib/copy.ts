@@ -26,6 +26,9 @@ export type CopyKey =
   | "guide"
   | "backing"
   | "latency"
+  | "latencyCalibrated"
+  | "latencyEstimated"
+  | "highLatencyWarning"
   | "performanceGroup"
   | "mixGroup"
   | "calibrate"
@@ -114,6 +117,12 @@ const copy: Record<CopyKey, Record<Variant, string>> = {
   guide: { long: "Pitch guide", short: "Pitch guide" },
   backing: { long: "Backing track", short: "Backing track" },
   latency: { long: "Latency", short: "Latency" },
+  latencyCalibrated: { long: "{N} ms calibrated", short: "{N} ms set" },
+  latencyEstimated: { long: "{N} ms estimated", short: "{N} ms est." },
+  highLatencyWarning: {
+    long: "High audio delay detected. Bluetooth earphones are a likely cause; use wired headphones for better timing.",
+    short: "High delay detected. Bluetooth may be the cause; try wired headphones.",
+  },
   performanceGroup: { long: "Performance", short: "Performance" },
   mixGroup: { long: "Mix", short: "Mix" },
   calibrate: { long: "Calibrate", short: "Calibrate" },

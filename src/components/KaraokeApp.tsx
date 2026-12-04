@@ -11,6 +11,7 @@ import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { useKaraoke } from "@/hooks/useKaraoke";
 import { t, variantFor } from "@/lib/copy";
 import { Play, Square } from "lucide-react";
+import { HIGH_LATENCY_SECONDS } from "@/core/latency";
 
 /** Top-level screen: control bar, stage, hint and results dialog. */
 export function KaraokeApp() {
@@ -39,7 +40,17 @@ export function KaraokeApp() {
         microphones={k.microphones}
         microphoneDeviceId={k.microphoneDeviceId}
         onMicrophoneChange={k.selectMicrophone}
+        latencySource={k.latencySource}
       />
+
+      {k.settings.inputMode === "mic" && k.settings.latency > HIGH_LATENCY_SECONDS && (
+        <div
+          role="status"
+          className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-center text-xs text-amber-100"
+        >
+          {t("highLatencyWarning", variant)}
+        </div>
+      )}
 
       <main
         className={`relative flex min-h-0 flex-1 flex-col pb-[calc(env(safe-area-inset-bottom)+4.5rem)] sm:pb-0 ${

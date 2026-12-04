@@ -18,6 +18,7 @@ import type { CalibrationOptions } from "@/core/calibration";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import type { Settings } from "@/core/types";
 import type { MicrophoneOption } from "@/hooks/useKaraoke";
+import type { LatencySource } from "@/core/latency";
 export interface ControlBarProps {
   songs: { id: string; label: string }[];
   songId: string | null;
@@ -36,6 +37,7 @@ export interface ControlBarProps {
   microphones: MicrophoneOption[];
   microphoneDeviceId: string;
   onMicrophoneChange(deviceId: string): void;
+  latencySource: LatencySource;
 }
 export function ControlBar(props: ControlBarProps) {
   const bp = useBreakpoint();
@@ -43,6 +45,10 @@ export function ControlBar(props: ControlBarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [calibrationOpen, setCalibrationOpen] = useState(false);
   const [micTestOpen, setMicTestOpen] = useState(false);
+  const latencyText = t(
+    props.latencySource === "calibrated" ? "latencyCalibrated" : "latencyEstimated",
+    variant,
+  ).replace("{N}", String(Math.round(props.settings.latency * 1000)));
   const start = (
     <Button className="h-11 min-w-24 sm:h-10" onClick={props.onStartStop}>
       {props.playing ? `■ ${t("stop", variant)}` : `▶ ${t("start", variant)}`}
@@ -90,6 +96,7 @@ export function ControlBar(props: ControlBarProps) {
       microphones={props.microphones}
       microphoneDeviceId={props.microphoneDeviceId}
       onMicrophoneChange={props.onMicrophoneChange}
+      latencySource={props.latencySource}
     />
   );
   return (
@@ -119,15 +126,20 @@ export function ControlBar(props: ControlBarProps) {
                 </Button>
               )}
               {props.settings.inputMode === "mic" && (
-                <Button
-                  variant="ghost"
-                  className="h-10 px-3 text-muted-foreground"
-                  disabled={props.playing}
-                  onClick={() => setCalibrationOpen(true)}
-                >
-                  <Timer className="size-4" />
-                  {t("calibrate", variant)}
-                </Button>
+                <div className="flex min-w-0 items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    className="h-10 shrink-0 px-3 text-muted-foreground"
+                    disabled={props.playing}
+                    onClick={() => setCalibrationOpen(true)}
+                  >
+                    <Timer className="size-4" />
+                    {t("calibrate", variant)}
+                  </Button>
+                  <span className="whitespace-nowrap text-xs text-muted-foreground">
+                    {latencyText}
+                  </span>
+                </div>
               )}
               <Button
                 variant="outline"
@@ -151,6 +163,7 @@ export function ControlBar(props: ControlBarProps) {
             microphones={props.microphones}
             microphoneDeviceId={props.microphoneDeviceId}
             onMicrophoneChange={props.onMicrophoneChange}
+            latencySource={props.latencySource}
           />
         </header>
       ) : bp === "tablet" ? (
@@ -220,7 +233,6 @@ export function ControlBar(props: ControlBarProps) {
         variant={variant}
         onOpenChange={setCalibrationOpen}
         onCalibrate={props.onCalibrate}
-        onSettingsChange={props.onSettingsChange}
       />
     </>
   );

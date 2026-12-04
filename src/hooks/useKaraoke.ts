@@ -20,6 +20,14 @@ import {
   serializeStoredPreferences,
   SETTINGS_STORAGE_KEY,
 } from "@/core/settingsStorage";
+import {
+  type CalibratedLatencies,
+  DEFAULT_OUTPUT_DEVICE_ID,
+  latencySetupKey,
+  type LatencySource,
+  outputDeviceIdentity,
+  resolveLatency,
+} from "@/core/latency";
 
 const DEMO_SONG_URL = "/songs/demo-twinkle/twinkle.txt";
 const AUDIO_EXT = /\.(mp3|ogg|m4a|wav|opus|webm|flac)$/i;
@@ -32,10 +40,15 @@ export interface MicrophoneOption {
   label: string;
 }
 
-async function enumerateMicrophones(): Promise<MicrophoneOption[]> {
-  if (!navigator.mediaDevices?.enumerateDevices) return [];
+async function enumerateAudioDevices(
+  sinkId?: string,
+): Promise<{ microphones: MicrophoneOption[]; outputDeviceId: string }> {
+  if (!navigator.mediaDevices?.enumerateDevices) {
+    return { microphones: [], outputDeviceId: DEFAULT_OUTPUT_DEVICE_ID };
+  }
+  const devices = await navigator.mediaDevices.enumerateDevices();
   const seen = new Set<string>();
-  return (await navigator.mediaDevices.enumerateDevices())
+  const microphones = devices
     .filter((device) => device.kind === "audioinput")
     .filter((device) => {
       if (!device.deviceId || device.deviceId === DEFAULT_MIC_DEVICE_ID || seen.has(device.deviceId)) {
@@ -45,6 +58,10 @@ async function enumerateMicrophones(): Promise<MicrophoneOption[]> {
       return true;
     })
     .map((device) => ({ deviceId: device.deviceId, label: device.label }));
+  return {
+    microphones,
+    outputDeviceId: outputDeviceIdentity(devices, sinkId),
+  };
 }
 
 /** Owns the karaoke session and all UI-facing state (songs, settings, results). */
@@ -57,8 +74,14 @@ export function useKaraoke() {
   }));
   const [microphones, setMicrophones] = useState<MicrophoneOption[]>([]);
   const [microphoneDeviceId, setMicrophoneDeviceId] = useState(DEFAULT_MIC_DEVICE_ID);
+  const [outputDeviceId, setOutputDeviceId] = useState(DEFAULT_OUTPUT_DEVICE_ID);
   const [devicesEnumerated, setDevicesEnumerated] = useState(false);
+  const [deviceRevision, setDeviceRevision] = useState(0);
+  const [latencyRevision, setLatencyRevision] = useState(0);
   const [storageReady, setStorageReady] = useState(false);
+  const [calibratedLatencies, setCalibratedLatencies] = useState<CalibratedLatencies>({});
+  const [legacyLatency, setLegacyLatency] = useState<number | null>(null);
+  const [latencySource, setLatencySource] = useState<LatencySource>("estimated");
   const [playing, setPlaying] = useState(false);
   const [result, setResult] = useState<ResultData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +104,7 @@ export function useKaraoke() {
         },
         onError: setError,
         onMicrophoneConnected: () => {
-          void enumerateMicrophones().then(setMicrophones).catch(() => {});
+          setDeviceRevision((revision) => revision + 1);
         },
         onMicrophoneDeviceFallback: () => setMicrophoneDeviceId(DEFAULT_MIC_DEVICE_ID),
       }),
@@ -128,6 +151,8 @@ export function useKaraoke() {
       setSettingsState(loaded.settings);
       session.setSettings(loaded.settings);
       setMicrophoneDeviceId(loaded.microphoneDeviceId);
+      setCalibratedLatencies(loaded.calibratedLatencies);
+      setLegacyLatency(loaded.legacyLatency);
       void session.setMicrophoneDevice(loaded.microphoneDeviceId);
       setStorageReady(true);
     });
@@ -141,21 +166,22 @@ export function useKaraoke() {
     try {
       window.localStorage.setItem(
         SETTINGS_STORAGE_KEY,
-        serializeStoredPreferences(settings, microphoneDeviceId),
+        serializeStoredPreferences(settings, microphoneDeviceId, calibratedLatencies),
       );
     } catch {
       // Settings remain usable for this tab when storage is unavailable.
     }
-  }, [settings, microphoneDeviceId, storageReady]);
+  }, [calibratedLatencies, settings, microphoneDeviceId, storageReady]);
 
   useEffect(() => {
     const mediaDevices = navigator.mediaDevices;
     let cancelled = false;
     const refresh = () => {
-      void enumerateMicrophones()
+      void enumerateAudioDevices(session.engine.outputSinkId)
         .then((devices) => {
           if (cancelled) return;
-          setMicrophones(devices);
+          setMicrophones(devices.microphones);
+          setOutputDeviceId(devices.outputDeviceId);
           setDevicesEnumerated(true);
         })
         .catch(() => {
@@ -168,7 +194,54 @@ export function useKaraoke() {
       cancelled = true;
       mediaDevices?.removeEventListener("devicechange", refresh);
     };
-  }, []);
+  }, [deviceRevision, session]);
+
+  useEffect(() => {
+    if (!storageReady || !devicesEnumerated) return;
+    let cancelled = false;
+    const setup = {
+      microphoneDeviceId,
+      outputDeviceId,
+      inputProfile: settings.inputProfile,
+    };
+    const key = latencySetupKey(setup);
+    let available = calibratedLatencies;
+    if (legacyLatency !== null && available[key] === undefined) {
+      available = { ...available, [key]: legacyLatency };
+    }
+    const status = resolveLatency(available, setup, session.engine.estimatedLatency);
+    queueMicrotask(() => {
+      // A running context can expose a better estimate, but scoring must keep the
+      // latency it started with. The playing-state change retries this when idle.
+      if (cancelled || session.playing) return;
+      if (available !== calibratedLatencies) {
+        setCalibratedLatencies(available);
+        setLegacyLatency(null);
+      }
+      setLatencySource(status.source);
+      setSettingsState((previous) =>
+        previous.latency === status.seconds
+          ? previous
+          : { ...previous, latency: status.seconds },
+      );
+      session.setSettings({ latency: status.seconds });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    calibratedLatencies,
+    devicesEnumerated,
+    legacyLatency,
+    microphoneDeviceId,
+    outputDeviceId,
+    session,
+    settings.inputProfile,
+    storageReady,
+    deviceRevision,
+    latencyRevision,
+    playing,
+  ]);
 
   useEffect(() => {
     if (!storageReady || !devicesEnumerated || microphoneDeviceId === DEFAULT_MIC_DEVICE_ID) return;
@@ -254,16 +327,48 @@ export function useKaraoke() {
 
   const startStop = useCallback(() => {
     if (session.playing) session.stop(true);
-    else void session.start();
+    else {
+      void session.start().then(() => {
+        setLatencyRevision((revision) => revision + 1);
+      });
+    }
   }, [session]);
 
   const calibrate = useCallback(
-    (options: CalibrationOptions) => session.calibrate(options),
-    [session],
+    async (options: CalibrationOptions) => {
+      const result = await session.calibrate(options);
+      if (result === null) return null;
+      const devices = await enumerateAudioDevices(session.engine.outputSinkId).catch(() => ({
+        microphones,
+        outputDeviceId,
+      }));
+      const activeMicrophone = session.engine.selectedMicrophoneDeviceId;
+      setMicrophones(devices.microphones);
+      setOutputDeviceId(devices.outputDeviceId);
+      setMicrophoneDeviceId(activeMicrophone);
+      const key = latencySetupKey({
+        microphoneDeviceId: activeMicrophone,
+        outputDeviceId: devices.outputDeviceId,
+        inputProfile: settings.inputProfile,
+      });
+      setCalibratedLatencies((previous) => ({ ...previous, [key]: result }));
+      setLegacyLatency(null);
+      setLatencySource("calibrated");
+      setSettingsState((previous) => ({ ...previous, latency: result }));
+      session.setSettings({ latency: result });
+      return result;
+    },
+    [microphones, outputDeviceId, session, settings.inputProfile],
   );
 
   const testMic = useCallback(
-    (options: MicTestOptions) => session.testMic(options),
+    (options: MicTestOptions) => session.testMic({
+      ...options,
+      onStarted: () => {
+        options.onStarted?.();
+        setLatencyRevision((revision) => revision + 1);
+      },
+    }),
     [session],
   );
   const recordMic = useCallback(
@@ -318,6 +423,7 @@ export function useKaraoke() {
     updateSettings,
     microphones,
     microphoneDeviceId,
+    latencySource,
     selectMicrophone,
     playing,
     result,

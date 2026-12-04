@@ -17,6 +17,7 @@ import { AudioLines, Timer } from "lucide-react";
 import { clampLoop } from "@/core/loop";
 import { DEFAULT_MIC_DEVICE_ID } from "@/core/microphone";
 import type { MicrophoneOption } from "@/hooks/useKaraoke";
+import type { LatencySource } from "@/core/latency";
 export interface SettingsControlsProps {
   settings: Settings;
   onSettingsChange(patch: Partial<Settings>): void;
@@ -29,6 +30,7 @@ export interface SettingsControlsProps {
   microphones: MicrophoneOption[];
   microphoneDeviceId: string;
   onMicrophoneChange(deviceId: string): void;
+  latencySource: LatencySource;
 }
 export function SettingsControls({
   settings,
@@ -42,7 +44,12 @@ export function SettingsControls({
   microphones,
   microphoneDeviceId,
   onMicrophoneChange,
+  latencySource,
 }: SettingsControlsProps) {
+  const latencyText = t(
+    latencySource === "calibrated" ? "latencyCalibrated" : "latencyEstimated",
+    variant,
+  ).replace("{N}", String(Math.round(settings.latency * 1000)));
   const inputProfileOptions = [
     {
       value: "speakers",
@@ -391,15 +398,20 @@ export function SettingsControls({
           </Button>
         )}
         {stacked && settings.inputMode === "mic" && (
-          <Button
-            variant="outline"
-            className="h-11 w-full sm:h-9"
-            disabled={playing}
-            onClick={onCalibrate}
-          >
-            <Timer className="size-3.5" />
-            {t("calibrate", variant)}
-          </Button>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <Button
+              variant="outline"
+              className="h-11 min-w-0 sm:h-9"
+              disabled={playing}
+              onClick={onCalibrate}
+            >
+              <Timer className="size-3.5" />
+              {t("calibrate", variant)}
+            </Button>
+            <span className="whitespace-nowrap text-xs text-muted-foreground">
+              {latencyText}
+            </span>
+          </div>
         )}
         {selectField(
           t("difficulty", variant),

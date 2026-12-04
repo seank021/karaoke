@@ -13,4 +13,15 @@ describe("loop helpers", () => {
     expect(songToBufferTime(10, 0.5)).toBe(20);
     expect(songToContextTime(12, 100, 10, 0.5)).toBe(104);
   });
+
+  it.each([0.5, 0.75, 1])(
+    "keeps demo-singer scheduling aligned with now() for 240 s at %sx",
+    (rate) => {
+      const startAt = 17;
+      const songTime = 240;
+      const scheduledAt = songToContextTime(songTime, startAt, 0, rate);
+
+      expect(elapsedToSongTime(scheduledAt - startAt, rate, 0)).toBeCloseTo(songTime, 10);
+    },
+  );
 });
